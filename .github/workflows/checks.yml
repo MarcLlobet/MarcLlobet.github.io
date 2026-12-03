@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Fail on JavaScript files
-        uses: MarcLlobet/ts-only@v2
+        uses: MarcLlobet/ts-only@74baef771a7039ae9d6cb1a145b74cb90e948c27 # v2
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6

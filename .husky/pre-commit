@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
 
+pnpm run check:ts-only
 pnpm exec lint-staged
 pnpm run test
