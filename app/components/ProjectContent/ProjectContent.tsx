@@ -60,7 +60,6 @@ export const ProjectContent = ({
       <BackButton />
       <KeyHint>
         <Key glyph="⌫" label={t("keys.backspace")} />
-        {t("projectContent.backHint")}
       </KeyHint>
       <Layout>
         <TextColumn>
@@ -114,7 +113,8 @@ export const ProjectContent = ({
             <ShotImage
               src={repository.preview}
               alt={`${t("projectContent.screenshotAltPrefix")}${name}`}
-              loading="lazy"
+              loading="eager"
+              fetchPriority="high"
               onError={() => setImageFailed(true)}
             />
           ) : (
