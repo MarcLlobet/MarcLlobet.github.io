@@ -10,6 +10,7 @@ import {
 } from "../../utils/projects";
 import { setTransitionOrigin } from "../../utils/pageTransition";
 import { rememberScroll } from "../../utils/returnNav";
+import { useImagePreload } from "../../utils/useImagePreload";
 import { useCopy } from "../../utils/copy";
 import type { Repository } from "../../types";
 import {
@@ -38,6 +39,44 @@ const isPlainClick = (event: MouseEvent) =>
   !event.shiftKey &&
   !event.altKey;
 
+type ArchiveRowProps = {
+  repository: Repository;
+  index: number;
+};
+
+/** Its own component, not inlined in the list below: useImagePreload is a
+ * hook, and each row needs its own instance to track its own element. */
+const ArchiveRow = ({ repository, index }: ArchiveRowProps) => {
+  const ref = useImagePreload<HTMLAnchorElement>(repository.preview);
+
+  return (
+    <Row
+      ref={ref}
+      as={Link}
+      href={`/projects/${repository.name}`}
+      onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+        if (isPlainClick(event)) {
+          setTransitionOrigin(event.currentTarget);
+          rememberScroll();
+        }
+      }}
+      $accent={accentFor(index)}
+    >
+      <RowNumber>{pad(index + 1)}</RowNumber>
+      <RowName>
+        {displayName(repository.name)}
+        <RowGo aria-hidden="true">↗</RowGo>
+      </RowName>
+      <RowLanguages>
+        {visibleLanguages(repository).slice(0, 3).join(" · ")}
+      </RowLanguages>
+      <RowTagline>
+        {splitDescription(repository.description).tagline}
+      </RowTagline>
+    </Row>
+  );
+};
+
 /** Every other "demo" project, as a typographic index linking to its own page. */
 export const ArchiveIndex = ({ repositories }: ArchiveIndexProps) => {
   const { t } = useCopy();
@@ -53,29 +92,7 @@ export const ArchiveIndex = ({ repositories }: ArchiveIndexProps) => {
       <List>
         {repositories.map((repository, index) => (
           <li key={repository.id}>
-            <Row
-              as={Link}
-              href={`/projects/${repository.name}`}
-              onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-                if (isPlainClick(event)) {
-                  setTransitionOrigin(event.currentTarget);
-                  rememberScroll();
-                }
-              }}
-              $accent={accentFor(index)}
-            >
-              <RowNumber>{pad(index + 1)}</RowNumber>
-              <RowName>
-                {displayName(repository.name)}
-                <RowGo aria-hidden="true">↗</RowGo>
-              </RowName>
-              <RowLanguages>
-                {visibleLanguages(repository).slice(0, 3).join(" · ")}
-              </RowLanguages>
-              <RowTagline>
-                {splitDescription(repository.description).tagline}
-              </RowTagline>
-            </Row>
+            <ArchiveRow repository={repository} index={index} />
           </li>
         ))}
       </List>

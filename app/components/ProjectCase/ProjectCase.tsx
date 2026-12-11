@@ -11,6 +11,7 @@ import {
 } from "../../utils/projects";
 import { setTransitionOrigin } from "../../utils/pageTransition";
 import { rememberScroll } from "../../utils/returnNav";
+import { useImagePreload } from "../../utils/useImagePreload";
 import { useCopy } from "../../utils/copy";
 import type { Repository } from "../../types";
 import {
@@ -58,6 +59,7 @@ export const ProjectCase = ({
   const name = displayName(repository.name);
   const { tagline, detail } = splitDescription(repository.description);
   const demo = repository.homepageUrl;
+  const frameRef = useImagePreload<HTMLAnchorElement>(repository.preview);
 
   const handleFrameClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (isPlainClick(event)) {
@@ -89,6 +91,7 @@ export const ProjectCase = ({
       <Name id={titleId}>{name}</Name>
       <Body>
         <Frame
+          ref={frameRef}
           as={Link}
           href={`/projects/${repository.name}`}
           aria-label={`${t("projectCase.viewAriaLabelPrefix")}${name}`}
