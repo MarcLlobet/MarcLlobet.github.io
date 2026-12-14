@@ -2,6 +2,7 @@
 
 import { useCopy } from "../../utils/copy";
 import { REPO_URL } from "../../constants";
+import { ExternalLink } from "../ExternalLink";
 import { splitDescription } from "../../utils/projects";
 import type { SiteRepository } from "../../types";
 import { BuildDiagram } from "./BuildDiagram";
@@ -45,9 +46,9 @@ export const Meta = ({ id, repository }: MetaProps) => {
           {tagline && <Lead>{tagline}</Lead>}
           {detail && <Detail>{detail}</Detail>}
           <Links>
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            <ExternalLink href={REPO_URL}>
               {t("metaSection.sourceLabel")}
-            </a>
+            </ExternalLink>
           </Links>
         </DescSlot>
       </Layout>

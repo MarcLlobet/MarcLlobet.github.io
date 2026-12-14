@@ -13,6 +13,7 @@ import {
   ARCHIVE,
   META,
   SITE_FOOTER,
+  type SectionId,
 } from "./components/ScrollScene/scene-ids";
 import { SiteFooter } from "./components/SiteFooter";
 import { Key } from "./components/KeyHint";
@@ -20,6 +21,7 @@ import { mockupFor, type MockupKind } from "./mockups";
 import { accentFor, selectProjects, splitDescription } from "./utils/projects";
 import { getAllLanguages } from "./utils/getAllLanguages";
 import { useSectionHash } from "./utils/useSectionHash";
+import { useTrackViews } from "./utils/useTrackViews";
 import { useOverlapStack } from "./utils/useOverlapStack";
 import { useScreenSteps } from "./utils/useScreenSteps";
 import { useRestoreScroll } from "./utils/useRestoreScroll";
@@ -164,25 +166,27 @@ export const App = ({
    * of at the top — a no-op on any other mount. */
   useRestoreScroll();
 
+  const sectionIds: SectionId[] = [
+    HERO,
+    PROJECTS,
+    ...(archive.length > 0 ? ([ARCHIVE] as const) : []),
+    META,
+    SITE_FOOTER,
+  ];
+  const projectIds = featured.map(({ repository }) => repository.name);
+
   /* Every section the nav already links to is shareable mid-scroll too. */
-  useSectionHash(
-    archive.length > 0
-      ? [HERO, PROJECTS, ARCHIVE, META, SITE_FOOTER]
-      : [HERO, PROJECTS, META, SITE_FOOTER],
-  );
+  useSectionHash(sectionIds);
 
   /* Each of these covers the tail end of the one before it while scrolling. */
-  useOverlapStack(
-    archive.length > 0
-      ? [HERO, PROJECTS, ARCHIVE, META, SITE_FOOTER]
-      : [HERO, PROJECTS, META, SITE_FOOTER],
-  );
+  useOverlapStack(sectionIds);
+
+  useTrackViews(sectionIds, projectIds);
 
   /*
    * One screen at a time from the keyboard (↑/↓, Enter opens a project),
    * and the hero plus every project snap with a mouse or trackpad.
    */
-  const projectIds = featured.map(({ repository }) => repository.name);
   useScreenSteps(
     archive.length > 0
       ? [HERO, ...projectIds, ARCHIVE, META, SITE_FOOTER]

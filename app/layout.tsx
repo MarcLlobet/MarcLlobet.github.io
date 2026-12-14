@@ -10,6 +10,7 @@ import { selectProjects } from "./utils/projects";
 import { NavWrapper } from "./components/NavWrapper";
 import { PageReveal } from "./components/PageReveal";
 import { KeyboardBack } from "./components/KeyboardBack";
+import { Analytics } from "./components/Analytics";
 import { LazyCursorFollower } from "./components/Shell/LazyCursorFollower";
 import { Page, Header, Brand } from "./components/Shell/Shell.styles";
 import { HERO } from "./components/ScrollScene/scene-ids";
@@ -88,6 +89,7 @@ export default async function RootLayout({
             <KeyboardBack />
           </div>
         </StyledComponentsRegistry>
+        <Analytics />
       </body>
     </html>
   );

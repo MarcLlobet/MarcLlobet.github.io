@@ -12,6 +12,8 @@ import {
 } from "../../utils/projects";
 import type { Repository } from "../../types";
 import { useCopy } from "../../utils/copy";
+import { ExternalLink } from "../ExternalLink";
+import { EVENT } from "../../analytics";
 import { Key, KeyHint } from "../KeyHint";
 import {
   Data,
@@ -126,17 +128,25 @@ export const ProjectContent = ({
       </Layout>
       <Links>
         {repository.homepageUrl && (
-          <a
+          <ExternalLink
             href={repository.homepageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            event={EVENT.PROJECT_LINK_CLICKED}
+            props={{
+              project: repository.name,
+              link: "demo",
+              location: "detail",
+            }}
           >
             {t("projectContent.liveDemoLabel")}
-          </a>
+          </ExternalLink>
         )}
-        <a href={repository.url} target="_blank" rel="noopener noreferrer">
+        <ExternalLink
+          href={repository.url}
+          event={EVENT.PROJECT_LINK_CLICKED}
+          props={{ project: repository.name, link: "code", location: "detail" }}
+        >
           {t("projectContent.codeLabel")}
-        </a>
+        </ExternalLink>
       </Links>
     </article>
   );

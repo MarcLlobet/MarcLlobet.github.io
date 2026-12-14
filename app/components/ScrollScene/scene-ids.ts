@@ -11,3 +11,10 @@ export const ARCHIVE = "archive";
 export const META = "meta";
 export const SITE_FOOTER = "site-footer";
 export const SCENE_HUD = "scene-hud";
+
+export type SectionId =
+  | typeof HERO
+  | typeof PROJECTS
+  | typeof ARCHIVE
+  | typeof META
+  | typeof SITE_FOOTER;

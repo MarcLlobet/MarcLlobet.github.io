@@ -4,6 +4,8 @@ import styled, { css } from "styled-components";
 import { mono } from "../../styles";
 import { copy } from "../../content/copy";
 import { useCopy } from "../../utils/copy";
+import { ExternalLink } from "../ExternalLink";
+import { EVENT } from "../../analytics";
 
 /*
  * One screen minus the site's own header above it, same as Hero: the gap
@@ -51,7 +53,7 @@ const Top = styled.div`
  * the static core string — not the (possibly still-loading) hook value. */
 const HELLO = copy["footer.hello"];
 
-const Hello = styled.a`
+const Hello = styled(ExternalLink)`
   display: block;
   font-size: clamp(3.5rem, min(11vw, 20svh), 10.5rem);
   line-height: 0.9;
@@ -133,7 +135,11 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
       </Header>
       <Top>
         <div>
-          <Hello href={githubUrl} target="_blank" rel="noopener noreferrer">
+          <Hello
+            href={githubUrl}
+            event={EVENT.CONTACT_CLICKED}
+            props={{ location: "hello" }}
+          >
             {[...HELLO].map((letter, i) => (
               <span key={i}>{letter === " " ? " " : letter}</span>
             ))}
@@ -144,9 +150,13 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
       <Bottom>
         <span>{t("footer.dataFrom")}</span>
         <Links>
-          <a href={githubUrl} target="_blank" rel="noopener noreferrer">
+          <ExternalLink
+            href={githubUrl}
+            event={EVENT.CONTACT_CLICKED}
+            props={{ location: "footer" }}
+          >
             {t("footer.githubLabel")}
-          </a>
+          </ExternalLink>
           <a href="#hero">{t("footer.backToTop")}</a>
         </Links>
       </Bottom>

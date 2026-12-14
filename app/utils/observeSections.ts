@@ -10,18 +10,16 @@ const ROOT_MARGIN = "-45% 0px -55% 0px";
  * No-ops (and never constructs an observer) where IntersectionObserver
  * isn't available, or none of `ids` exist in the document.
  */
-export const observeSections = (
-  ids: string[],
-  onChange: (id: string | null) => void,
+export const observeSections = <Id extends string>(
+  ids: Id[],
+  onChange: (id: Id | null) => void,
 ): (() => void) => {
   if (typeof IntersectionObserver === "undefined") return () => {};
 
-  const elements = ids
-    .map((id) => document.getElementById(id))
-    .filter((el): el is HTMLElement => el !== null);
+  const order = ids.filter((id) => document.getElementById(id) !== null);
+  const elements = order.map((id) => document.getElementById(id)!);
   if (elements.length === 0) return () => {};
 
-  const order = elements.map((el) => el.id);
   const visible = new Set<string>();
 
   const observer = new IntersectionObserver(
