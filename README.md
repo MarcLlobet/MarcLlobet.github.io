@@ -129,6 +129,20 @@ gh api repos/MarcLlobet/MarcLlobet.github.io/dispatches -f event_type=refresh-po
 
 Adding that step to a project's own deploy workflow (with a token allowed to dispatch to this repo) puts its changes on the portfolio right away.
 
+## Analytics
+
+[Umami](https://umami.is/) (cookieless, no consent banner) is the only analytics tool and the source of truth for traffic. It loads only on the production build: never locally, on forks, or on PR previews.
+
+- **Setup:** create the site in Umami and add its website ID as the `UMAMI_WEBSITE_ID` repository variable (_Settings → Secrets and variables → Actions → Variables_).
+- **Page views** are tracked automatically, client-side route changes included.
+- **Events** live in the tracking plan in `app/analytics.ts` and are attached with `trackEvent()`, which renders Umami's `data-umami-event` attributes — no click handlers.
+
+| Event                  | Props                                  |
+| ---------------------- | -------------------------------------- |
+| `project_demo_clicked` | `project`, `location` (case · detail)  |
+| `project_code_clicked` | `project`, `location` (case · detail)  |
+| `contact_clicked`      | `channel`, `location` (hello · footer) |
+
 ## Design
 
 ### Color Palette

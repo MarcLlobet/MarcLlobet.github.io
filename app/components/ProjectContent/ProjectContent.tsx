@@ -12,6 +12,7 @@ import {
 } from "../../utils/projects";
 import type { Repository } from "../../types";
 import { useCopy } from "../../utils/copy";
+import { trackEvent } from "../../analytics";
 import { Key, KeyHint } from "../KeyHint";
 import {
   Data,
@@ -130,11 +131,23 @@ export const ProjectContent = ({
             href={repository.homepageUrl}
             target="_blank"
             rel="noopener noreferrer"
+            {...trackEvent("project_demo_clicked", {
+              project: repository.name,
+              location: "detail",
+            })}
           >
             {t("projectContent.liveDemoLabel")}
           </a>
         )}
-        <a href={repository.url} target="_blank" rel="noopener noreferrer">
+        <a
+          href={repository.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          {...trackEvent("project_code_clicked", {
+            project: repository.name,
+            location: "detail",
+          })}
+        >
           {t("projectContent.codeLabel")}
         </a>
       </Links>

@@ -4,6 +4,7 @@ import styled, { css } from "styled-components";
 import { mono } from "../../styles";
 import { copy } from "../../content/copy";
 import { useCopy } from "../../utils/copy";
+import { trackEvent } from "../../analytics";
 
 /*
  * One screen minus the site's own header above it, same as Hero: the gap
@@ -133,7 +134,15 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
       </Header>
       <Top>
         <div>
-          <Hello href={githubUrl} target="_blank" rel="noopener noreferrer">
+          <Hello
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            {...trackEvent("contact_clicked", {
+              channel: "github",
+              location: "hello",
+            })}
+          >
             {[...HELLO].map((letter, i) => (
               <span key={i}>{letter === " " ? " " : letter}</span>
             ))}
@@ -144,7 +153,15 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
       <Bottom>
         <span>{t("footer.dataFrom")}</span>
         <Links>
-          <a href={githubUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            {...trackEvent("contact_clicked", {
+              channel: "github",
+              location: "footer",
+            })}
+          >
             {t("footer.githubLabel")}
           </a>
           <a href="#hero">{t("footer.backToTop")}</a>

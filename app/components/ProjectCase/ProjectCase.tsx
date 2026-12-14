@@ -14,6 +14,7 @@ import { rememberScroll } from "../../utils/returnNav";
 import { useImagePreload } from "../../utils/useImagePreload";
 import { useCopy } from "../../utils/copy";
 import type { Repository } from "../../types";
+import { trackEvent } from "../../analytics";
 import {
   Body,
   Case,
@@ -114,6 +115,10 @@ export const ProjectCase = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${t("projectCase.liveDemoAriaLabelPrefix")}${name}`}
+                {...trackEvent("project_demo_clicked", {
+                  project: repository.name,
+                  location: "case",
+                })}
               >
                 {t("projectCase.liveDemoLabel")}
               </a>
@@ -123,6 +128,10 @@ export const ProjectCase = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${t("projectCase.codeAriaLabelPrefix")}${name}`}
+              {...trackEvent("project_code_clicked", {
+                project: repository.name,
+                location: "case",
+              })}
             >
               {t("projectCase.codeLabel")}
             </a>
