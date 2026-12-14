@@ -120,7 +120,7 @@ jobs:
 
       - name: Comment preview link on the PR
         if: github.event_name == 'pull_request'
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: preview
           message: "🔎 Preview deployed: https://marcllobet.github.io/PR-${{ github.event.pull_request.number }}/"
@@ -187,7 +187,7 @@ jobs:
 
       - name: Comment the results on the PR
         if: ${{ !cancelled() && steps.report.outcome == 'success' }}
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: lighthouse
           path: .lighthouse-report/comment.md
