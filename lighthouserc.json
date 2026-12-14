@@ -1,11 +1,5 @@
 {
   "ci": {
-    "collect": {
-      "numberOfRuns": 3,
-      "settings": {
-        "chromeFlags": "--no-sandbox"
-      }
-    },
     "assert": {
       "aggregationMethod": "median-run",
       "assertions": {

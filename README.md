@@ -148,7 +148,7 @@ Adding that step to a project's own deploy workflow (with a token allowed to dis
 
 ### Performance checks
 
-Every PR's preview gets a Lighthouse run (home, its first project and `/design`; mobile, median of 3) once it's deployed, and the scores and Core Web Vitals are posted as a PR comment. Thresholds live in `lighthouserc.json` and only warn for now. Field data from real visitors comes from Umami (`data-performance`).
+Every PR's preview gets a Lighthouse run (home, its first project and `/design`; mobile, median of 3) once it's deployed, via [`treosh/lighthouse-ci-action`](https://github.com/treosh/lighthouse-ci-action), and the scores (as Lighthouse-style gauges, committed as SVGs to the `lighthouse-gauges` branch) and Core Web Vitals are posted as a PR comment by `scripts/lighthouse/`. Thresholds live in `lighthouserc.json` and only warn for now. Field data from real visitors comes from Umami (`data-performance`).
 
 ## Design
 
