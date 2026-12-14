@@ -142,3 +142,75 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm tsx scripts/comment-preview-link.ts
+
+  # Lab performance of the PR preview, on the same GitHub Pages hosting as
+  # production. Thresholds in lighthouserc.json only warn for now.
+  lighthouse:
+    needs: deploy
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install
+
+      # The home page, its first project and /design. The query string skips
+      # the Pages CDN's cached copy of the previous deploy.
+      - name: Pick the pages to audit
+        id: pages
+        run: |
+          base="https://marcllobet.github.io/PR-${{ github.event.pull_request.number }}"
+          fresh="lhci=${{ github.sha }}"
+          project=$(curl -fsSL "$base/?$fresh" \
+            | grep -oE 'href="/PR-[0-9]+/projects/[^"#?]+"' | head -n 1 \
+            | sed -E 's#href="/PR-[0-9]+(/projects/[^"]+)"#\1#' || true)
+          {
+            echo "urls<<EOF"
+            echo "$base/?$fresh"
+            if [ -n "$project" ]; then echo "$base$project?$fresh"; fi
+            echo "$base/design?$fresh"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run Lighthouse
+        run: |
+          args=()
+          while read -r url; do
+            if [ -n "$url" ]; then args+=("--url=$url"); fi
+          done <<< "${{ steps.pages.outputs.urls }}"
+          pnpm dlx @lhci/cli@0 collect "${args[@]}"
+          pnpm dlx @lhci/cli@0 assert
+          pnpm dlx @lhci/cli@0 upload --target=filesystem --outputDir=.lighthouseci/reports
+
+      - name: Upload public report links
+        continue-on-error: true
+        run: pnpm dlx @lhci/cli@0 upload --target=temporary-public-storage
+
+      - name: Comment the results on the PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm tsx scripts/comment-lighthouse.ts
+
+      - name: Keep the full reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          include-hidden-files: true

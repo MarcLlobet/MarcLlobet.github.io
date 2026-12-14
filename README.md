@@ -146,6 +146,10 @@ Adding that step to a project's own deploy workflow (with a token allowed to dis
 | `section_viewed`       | `section` (hero · projects · archive · meta · site-footer)  |
 | `project_viewed`       | `project`                                                   |
 
+### Performance checks
+
+Every PR's preview gets a Lighthouse run (home, its first project and `/design`; mobile, median of 3) once it's deployed, and the scores and Core Web Vitals are posted as a PR comment. Thresholds live in `lighthouserc.json` and only warn for now. Field data from real visitors comes from Umami (`data-performance`).
+
 ## Design
 
 ### Color Palette
