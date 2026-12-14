@@ -1,19 +1,20 @@
 /**
- * Posts the Lighthouse run on the PR: Lighthouse-style score gauges per page
- * (committed as SVGs to the lighthouse-gauges branch, since a comment can't
- * hold inline SVG), Core Web Vitals and any threshold warnings.
+ * Turns the treosh/lighthouse-ci-action outputs (MANIFEST, LINKS, ASSERTIONS)
+ * into files the workflow's actions publish:
  *
- * Reads the treosh/lighthouse-ci-action outputs from MANIFEST, LINKS and
- * ASSERTIONS.
+ * - .lighthouse-report/gauges/<slot>/<sha>/<page>.svg — Lighthouse-style
+ *   score gauges, pushed to the lighthouse-gauges branch (a comment can't
+ *   hold inline SVG); the per-commit folder keeps each image URL unique.
+ * - .lighthouse-report/comment.md — the PR comment that shows them.
  *
- *   pnpm tsx scripts/lighthouse/comment.ts
+ *   pnpm tsx scripts/lighthouse/report.ts
  */
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { getPagesContext } from "../pages-context";
-import { commitFiles, rawUrl, upsertComment } from "../github-api";
 import { gaugesSvg } from "./gauges";
 
-const MARKER = "<!-- lighthouse-report -->";
+const OUT = ".lighthouse-report";
 const BRANCH = "lighthouse-gauges";
 
 type ManifestEntry = {
@@ -78,10 +79,13 @@ const warning = (assertion: Assertion) => {
   return `- \`${pathOf(assertion.url)}\` ${what}: ${actual} (${assertion.name} ${assertion.expected})`;
 };
 
-const main = async () => {
-  const { isPullRequest, prNumber, slot } = getPagesContext();
-  if (!isPullRequest || !prNumber) throw new Error("Only PRs get a comment.");
+const write = (path: string, content: string) => {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, content);
+};
 
+const main = () => {
+  const { slot } = getPagesContext();
   const runs = env<ManifestEntry[]>("MANIFEST", []).filter(
     (entry) => entry.isRepresentativeRun,
   );
@@ -92,24 +96,21 @@ const main = async () => {
   if (runs.length === 0) throw new Error("No Lighthouse results to report.");
 
   const folder = `${slot}/${process.env.GITHUB_SHA ?? Date.now()}`;
-  const files = Object.fromEntries(
-    runs.map((entry) => [
-      `${folder}/${slugOf(entry.url)}.svg`,
+  const imageUrl = (file: string) =>
+    `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/${BRANCH}/${folder}/${file}`;
+
+  const pages = runs.map((entry) => {
+    const file = `${slugOf(entry.url)}.svg`;
+    write(
+      `${OUT}/gauges/${folder}/${file}`,
       gaugesSvg([
         { label: "Performance", score: entry.summary.performance },
         { label: "Accessibility", score: entry.summary.accessibility },
         { label: "Best Practices", score: entry.summary["best-practices"] },
         { label: "SEO", score: entry.summary.seo },
       ]),
-    ]),
-  );
-  const sha = await commitFiles(
-    BRANCH,
-    files,
-    `Lighthouse gauges for ${folder}`,
-  );
+    );
 
-  const pages = runs.map((entry) => {
     const page = `\`${pathOf(entry.url)}\``;
     const link = links[entry.url]
       ? ` · [full report](${links[entry.url]})`
@@ -120,24 +121,21 @@ const main = async () => {
           `${name} ${value === undefined ? "–" : format(value)}`,
       )
       .join(" · ");
-    const image = rawUrl(sha, `${folder}/${slugOf(entry.url)}.svg`);
-    return `#### ${page}${link}\n\n<img src="${image}" width="560" alt="Lighthouse scores for ${pathOf(entry.url)}">\n\n${facts}`;
+    return `#### ${page}${link}\n\n<img src="${imageUrl(file)}" width="560" alt="Lighthouse scores for ${pathOf(entry.url)}">\n\n${facts}`;
   });
 
-  const body = [
-    "### 🔦 Lighthouse — PR preview, mobile, median of 3",
-    ...pages,
-    warnings.length > 0
-      ? `<details><summary>⚠️ ${warnings.length} threshold warning(s)</summary>\n\n${warnings.map(warning).join("\n")}\n</details>`
-      : "✅ All thresholds in `lighthouserc.json` met.",
-    "<sub>Lab data from GitHub's runners: the WebGL scene runs on software rendering, so Performance is lower than on a real device. SEO is lower on previews, which are `noindex` on purpose.</sub>",
-  ].join("\n\n");
-
-  await upsertComment(prNumber, MARKER, body);
-  console.log(`Commented Lighthouse results on PR #${prNumber}.`);
+  write(
+    `${OUT}/comment.md`,
+    [
+      "### 🔦 Lighthouse — PR preview, mobile, median of 3",
+      ...pages,
+      warnings.length > 0
+        ? `<details><summary>⚠️ ${warnings.length} threshold warning(s)</summary>\n\n${warnings.map(warning).join("\n")}\n</details>`
+        : "✅ All thresholds in `lighthouserc.json` met.",
+      "<sub>Lab data from GitHub's runners: the WebGL scene runs on software rendering, so Performance is lower than on a real device. SEO is lower on previews, which are `noindex` on purpose.</sub>",
+    ].join("\n\n"),
+  );
+  console.log(`Wrote ${runs.length} gauge(s) and the comment to ${OUT}/.`);
 };
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main();

@@ -118,30 +118,12 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-      - name: Checkout repository
-        if: github.event_name == 'pull_request'
-        uses: actions/checkout@v7
-
-      - name: Setup pnpm
-        if: github.event_name == 'pull_request'
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        if: github.event_name == 'pull_request'
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: "pnpm"
-
-      - name: Install dependencies
-        if: github.event_name == 'pull_request'
-        run: pnpm install
-
       - name: Comment preview link on the PR
         if: github.event_name == 'pull_request'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm tsx scripts/comment-preview-link.ts
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: preview
+          message: "🔎 Preview deployed: https://marcllobet.github.io/PR-${{ github.event.pull_request.number }}/"
 
   # Lab performance of the PR preview, on the same GitHub Pages hosting as
   # production. Thresholds in lighthouserc.json only warn for now.
@@ -184,11 +166,28 @@ jobs:
           uploadArtifacts: true
           temporaryPublicStorage: true
 
-      - name: Comment the results on the PR
+      - name: Build the gauges and the comment
+        id: report
         if: ${{ !cancelled() && steps.lighthouse.outputs.manifest != '' }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MANIFEST: ${{ steps.lighthouse.outputs.manifest }}
           LINKS: ${{ steps.lighthouse.outputs.links }}
           ASSERTIONS: ${{ steps.lighthouse.outputs.assertionResults }}
-        run: pnpm tsx scripts/lighthouse/comment.ts
+        run: pnpm tsx scripts/lighthouse/report.ts
+
+      - name: Publish the gauges
+        if: ${{ !cancelled() && steps.report.outcome == 'success' }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: lighthouse-gauges
+          publish_dir: .lighthouse-report/gauges
+          keep_files: true
+          full_commit_message: Lighthouse gauges for PR-${{ github.event.pull_request.number }} at ${{ github.sha }}
+
+      - name: Comment the results on the PR
+        if: ${{ !cancelled() && steps.report.outcome == 'success' }}
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: lighthouse
+          path: .lighthouse-report/comment.md
