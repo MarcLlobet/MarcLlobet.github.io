@@ -7,17 +7,7 @@ import {
   getAnalyticsConfig,
 } from "../../analytics";
 
-/**
- * Loads Umami once for the whole site. It renders nothing unless analytics
- * are enabled (see getAnalyticsConfig), and loads after hydration so it
- * never competes with the page reveal for the main thread; views tracked
- * before then are queued and sent on load.
- *
- * - exclude-hash: useSectionHash rewrites the #hash while scrolling, which
- *   would otherwise count every section as a separate page view.
- * - performance: Core Web Vitals from real visitors.
- * - errors: uncaught exceptions and unhandled rejections.
- */
+// exclude-hash: useSectionHash rewrites the #hash while scrolling.
 export const Analytics = () => {
   const config = getAnalyticsConfig();
   if (!config.enabled) return null;

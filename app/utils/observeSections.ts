@@ -16,7 +16,6 @@ export const observeSections = <Id extends string>(
 ): (() => void) => {
   if (typeof IntersectionObserver === "undefined") return () => {};
 
-  // `order` keeps the caller's own id type, so onChange gets it back as-is.
   const order = ids.filter((id) => document.getElementById(id) !== null);
   const elements = order.map((id) => document.getElementById(id)!);
   if (elements.length === 0) return () => {};

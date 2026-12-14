@@ -166,10 +166,13 @@ export const App = ({
    * of at the top — a no-op on any other mount. */
   useRestoreScroll();
 
-  const sectionIds: SectionId[] =
-    archive.length > 0
-      ? [HERO, PROJECTS, ARCHIVE, META, SITE_FOOTER]
-      : [HERO, PROJECTS, META, SITE_FOOTER];
+  const sectionIds: SectionId[] = [
+    HERO,
+    PROJECTS,
+    ...(archive.length > 0 ? ([ARCHIVE] as const) : []),
+    META,
+    SITE_FOOTER,
+  ];
   const projectIds = featured.map(({ repository }) => repository.name);
 
   /* Every section the nav already links to is shareable mid-scroll too. */
@@ -178,7 +181,6 @@ export const App = ({
   /* Each of these covers the tail end of the one before it while scrolling. */
   useOverlapStack(sectionIds);
 
-  /* Which sections and projects are actually seen, for analytics. */
   useTrackViews(sectionIds, projectIds);
 
   /*
