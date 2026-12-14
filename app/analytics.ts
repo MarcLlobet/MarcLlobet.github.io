@@ -5,8 +5,9 @@ import { BASE_PATH } from "./base-path";
  *
  * Umami is the only analytics tool here and therefore the source of truth:
  * page views are counted automatically by its script (including client-side
- * route changes), and the events below cover the few clicks worth knowing
- * about. Umami is cookieless and stores no personal data, so no consent
+ * route changes, but not the #hash useSectionHash rewrites while scrolling),
+ * and the events below cover what a page view can't tell: which parts of the
+ * home page are actually seen, and the few clicks worth knowing about. Umami is cookieless and stores no personal data, so no consent
  * banner is needed — never put identifiers or free text in these props.
  *
  * Names are object_action, past tense. Add an event here first; the types
@@ -19,6 +20,10 @@ export type AnalyticsEvents = {
   project_code_clicked: { project: string; location: "case" | "detail" };
   /** A way to get in touch: the footer's big "hello" or its GitHub link. */
   contact_clicked: { channel: "github"; location: "hello" | "footer" };
+  /** A home-page section reached the middle of the screen — once per page session. */
+  section_viewed: { section: string };
+  /** A featured project's case reached the middle of the screen — once per page session. */
+  project_viewed: { project: string };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;
@@ -84,3 +89,54 @@ export const trackEvent = <E extends AnalyticsEvent>(
 /** Same as trackEvent, from a single Tracking value. */
 export const trackingAttributes = ({ event, props }: Tracking) =>
   toAttributes(event, props);
+
+/*
+ * Events sent from code rather than markup — what was seen, not clicked.
+ */
+
+type Umami = { track: (event: string, data?: Record<string, string>) => void };
+
+declare global {
+  interface Window {
+    umami?: Umami;
+  }
+}
+
+/** Sent before Umami finished loading; flushed by <Analytics /> once it has. */
+const pending: Tracking[] = [];
+/** Bounded so a page where Umami never loads (previews, blockers) can't grow it forever. */
+const MAX_PENDING = 50;
+const sent = new Set<string>();
+
+/**
+ * Sends an event now, or queues it until Umami has loaded — views of the
+ * hero happen on mount, before the deferred script is there. A no-op on the
+ * server, and harmless where analytics are off: the queue is just never
+ * flushed.
+ */
+export const track = (tracking: Tracking) => {
+  if (typeof window === "undefined") return;
+  if (window.umami) window.umami.track(tracking.event, tracking.props);
+  else if (pending.length < MAX_PENDING) pending.push(tracking);
+};
+
+/** Like track, but each event + props combination only once per page session. */
+export const trackOnce = (tracking: Tracking) => {
+  const key = `${tracking.event}:${JSON.stringify(tracking.props)}`;
+  if (sent.has(key)) return;
+  sent.add(key);
+  track(tracking);
+};
+
+/** Sends whatever track queued before Umami loaded. */
+export const flushPending = () => {
+  const umami = typeof window === "undefined" ? undefined : window.umami;
+  if (!umami) return;
+  for (const { event, props } of pending.splice(0)) umami.track(event, props);
+};
+
+/** Test-only: forget what was sent or queued. */
+export const resetTracking = () => {
+  pending.length = 0;
+  sent.clear();
+};
