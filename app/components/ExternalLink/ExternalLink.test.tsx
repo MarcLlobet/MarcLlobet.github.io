@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ExternalLink } from "./ExternalLink";
+import { PROJECT_CODE_CLICKED } from "../../analytics";
 
 describe("ExternalLink", () => {
   it("opens in a new tab without a handle on this page", () => {
@@ -15,10 +16,8 @@ describe("ExternalLink", () => {
     render(
       <ExternalLink
         href="https://example.com"
-        track={{
-          event: "project_code_clicked",
-          props: { project: "ts-only", location: "detail" },
-        }}
+        event={PROJECT_CODE_CLICKED}
+        props={{ project: "ts-only", location: "detail" }}
       >
         Code
       </ExternalLink>,

@@ -7,39 +7,46 @@ import { BASE_PATH } from "./base-path";
  * page views are counted automatically by its script (including client-side
  * route changes, but not the #hash useSectionHash rewrites while scrolling),
  * and the events below cover what a page view can't tell: which parts of the
- * home page are actually seen, and the few clicks worth knowing about. Umami is cookieless and stores no personal data, so no consent
- * banner is needed — never put identifiers or free text in these props.
+ * home page are actually seen, and the few clicks worth knowing about.
+ * Umami is cookieless and stores no personal data, so no consent banner is
+ * needed — never put identifiers or free text in these props.
  *
- * Names are object_action, past tense. Add an event here first; the types
- * stop anything that isn't in the plan from reaching the markup.
+ * Names are object_action, past tense. Add an event here first — a constant
+ * for its name and its props below; the types stop anything that isn't in
+ * the plan from reaching the markup.
  */
+
+/** Live demo link of a project, from its case on the home page or its own page. */
+export const PROJECT_DEMO_CLICKED = "project_demo_clicked";
+/** "Code" link to a project's repository. */
+export const PROJECT_CODE_CLICKED = "project_code_clicked";
+/** A way to get in touch: the footer's big "hello" or its GitHub link. */
+export const CONTACT_CLICKED = "contact_clicked";
+/** A home-page section reached the middle of the screen — once per page session. */
+export const SECTION_VIEWED = "section_viewed";
+/** A featured project's case reached the middle of the screen — once per page session. */
+export const PROJECT_VIEWED = "project_viewed";
+
 export type AnalyticsEvents = {
-  /** Live demo link of a project, from its case on the home page or its own page. */
-  project_demo_clicked: { project: string; location: "case" | "detail" };
-  /** "Code" link to a project's repository. */
-  project_code_clicked: { project: string; location: "case" | "detail" };
-  /** A way to get in touch: the footer's big "hello" or its GitHub link. */
-  contact_clicked: { channel: "github"; location: "hello" | "footer" };
-  /** A home-page section reached the middle of the screen — once per page session. */
-  section_viewed: { section: string };
-  /** A featured project's case reached the middle of the screen — once per page session. */
-  project_viewed: { project: string };
+  [PROJECT_DEMO_CLICKED]: { project: string; location: "case" | "detail" };
+  [PROJECT_CODE_CLICKED]: { project: string; location: "case" | "detail" };
+  [CONTACT_CLICKED]: { channel: "github"; location: "hello" | "footer" };
+  [SECTION_VIEWED]: { section: string };
+  [PROJECT_VIEWED]: { project: string };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;
 
 /**
- * One event with its props, as a single value — e.g. the `track` prop of
- * ExternalLink. A union over every event, so `props` is checked against the
- * chosen `event` without the caller spelling out a generic.
+ * One event with its props, as a single value — what track() takes, and the
+ * `event` + `props` pair ExternalLink accepts. A union over every event, so
+ * `props` is checked against the chosen `event` without a generic.
  */
 export type Tracking = {
   [E in AnalyticsEvent]: { event: E; props: AnalyticsEvents[E] };
 }[AnalyticsEvent];
 
-/** Umami Cloud's script unless a self-hosted instance is configured. */
-const UMAMI_SRC =
-  process.env.NEXT_PUBLIC_UMAMI_SRC ?? "https://cloud.umami.is/script.js";
+const UMAMI_SRC = "https://cloud.umami.is/script.js";
 const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? "";
 
 /** Production hostname; Umami ignores hits from anywhere else (localhost included). */
@@ -76,8 +83,8 @@ const toAttributes = (
  * itself, so tracking needs no click handlers, works before hydration and is
  * a no-op when the script isn't loaded.
  *
- * Links should use ExternalLink's `track` prop instead; reach for this only
- * for other clickable elements:
+ * Links should use ExternalLink's `event` and `props` instead; reach for this
+ * only for other clickable elements:
  *
  *   <button {...trackEvent("some_event", { … })}>
  */
