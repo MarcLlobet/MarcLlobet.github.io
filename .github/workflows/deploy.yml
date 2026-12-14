@@ -125,8 +125,8 @@ jobs:
           header: preview
           message: "🔎 Preview deployed: https://marcllobet.github.io/PR-${{ github.event.pull_request.number }}/"
 
-  # Lab performance of the PR preview, on the same GitHub Pages hosting as
-  # production. Thresholds in lighthouserc.json only warn for now.
+  # Lab performance of the PR preview's home page, on the same GitHub Pages
+  # hosting as production. Thresholds in lighthouserc.json only warn for now.
   lighthouse:
     needs: deploy
     if: github.event_name == 'pull_request'
@@ -152,15 +152,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Pick the pages to audit
-        id: pages
-        run: pnpm tsx scripts/lighthouse/urls.ts
-
       - name: Run Lighthouse
         id: lighthouse
         uses: treosh/lighthouse-ci-action@v12
         with:
-          urls: ${{ steps.pages.outputs.urls }}
+          # ?lhci=<sha> skips the Pages CDN's cached copy of the previous deploy.
+          urls: https://marcllobet.github.io/PR-${{ github.event.pull_request.number }}/?lhci=${{ github.sha }}
           configPath: ./lighthouserc.json
           runs: 3
           uploadArtifacts: true

@@ -148,7 +148,7 @@ Adding that step to a project's own deploy workflow (with a token allowed to dis
 
 ### Performance checks
 
-Every PR's preview gets a Lighthouse run (home, its first project and `/design`; mobile, median of 3) once it's deployed, via [`treosh/lighthouse-ci-action`](https://github.com/treosh/lighthouse-ci-action). `scripts/lighthouse/` only picks the pages and writes Lighthouse-style score gauges plus a summary; [`peaceiris/actions-gh-pages`](https://github.com/peaceiris/actions-gh-pages) publishes the gauges to the `lighthouse-gauges` branch and [`marocchino/sticky-pull-request-comment`](https://github.com/marocchino/sticky-pull-request-comment) posts the summary, updated on each push. Thresholds live in `lighthouserc.json` and only warn for now. Field data from real visitors comes from Umami (`data-performance`).
+Every PR's preview home page gets a Lighthouse run (mobile, median of 3; `is-crawlable` skipped, since previews are `noindex` on purpose) once it's deployed, via [`treosh/lighthouse-ci-action`](https://github.com/treosh/lighthouse-ci-action). `scripts/lighthouse/` only writes Lighthouse-style score gauges plus a summary; [`peaceiris/actions-gh-pages`](https://github.com/peaceiris/actions-gh-pages) publishes the gauges to the `lighthouse-gauges` branch and [`marocchino/sticky-pull-request-comment`](https://github.com/marocchino/sticky-pull-request-comment) posts the summary, updated on each push. Thresholds live in `lighthouserc.json` and only warn for now. Field data from real visitors comes from Umami (`data-performance`).
 
 ## Design
 

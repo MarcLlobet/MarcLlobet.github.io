@@ -132,7 +132,7 @@ const main = () => {
       warnings.length > 0
         ? `<details><summary>⚠️ ${warnings.length} threshold warning(s)</summary>\n\n${warnings.map(warning).join("\n")}\n</details>`
         : "✅ All thresholds in `lighthouserc.json` met.",
-      "<sub>Lab data from GitHub's runners: the WebGL scene runs on software rendering, so Performance is lower than on a real device. SEO is lower on previews, which are `noindex` on purpose.</sub>",
+      "<sub>Lab data from GitHub's runners: the WebGL scene runs on software rendering, so Performance is lower than on a real device. SEO skips `is-crawlable`: previews are `noindex` on purpose, production isn't.</sub>",
     ].join("\n\n"),
   );
   console.log(`Wrote ${runs.length} gauge(s) and the comment to ${OUT}/.`);

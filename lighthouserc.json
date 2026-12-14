@@ -1,5 +1,10 @@
 {
   "ci": {
+    "collect": {
+      "settings": {
+        "skipAudits": ["is-crawlable"]
+      }
+    },
     "assert": {
       "aggregationMethod": "median-run",
       "assertions": {
