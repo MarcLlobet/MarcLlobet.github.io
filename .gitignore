@@ -34,3 +34,6 @@ tsconfig.tsbuildinfo
 # Claude Code
 .claude
 
+
+.lighthouseci
+.lighthouse-report
