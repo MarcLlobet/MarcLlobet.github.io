@@ -4,7 +4,7 @@ import styled, { css } from "styled-components";
 import { mono } from "../../styles";
 import { copy } from "../../content/copy";
 import { useCopy } from "../../utils/copy";
-import { trackEvent } from "../../analytics";
+import { ExternalLink } from "../ExternalLink";
 
 /*
  * One screen minus the site's own header above it, same as Hero: the gap
@@ -52,7 +52,7 @@ const Top = styled.div`
  * the static core string — not the (possibly still-loading) hook value. */
 const HELLO = copy["footer.hello"];
 
-const Hello = styled.a`
+const Hello = styled(ExternalLink)`
   display: block;
   font-size: clamp(3.5rem, min(11vw, 20svh), 10.5rem);
   line-height: 0.9;
@@ -136,12 +136,10 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
         <div>
           <Hello
             href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            {...trackEvent("contact_clicked", {
-              channel: "github",
-              location: "hello",
-            })}
+            track={{
+              event: "contact_clicked",
+              props: { channel: "github", location: "hello" },
+            }}
           >
             {[...HELLO].map((letter, i) => (
               <span key={i}>{letter === " " ? " " : letter}</span>
@@ -153,17 +151,15 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
       <Bottom>
         <span>{t("footer.dataFrom")}</span>
         <Links>
-          <a
+          <ExternalLink
             href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            {...trackEvent("contact_clicked", {
-              channel: "github",
-              location: "footer",
-            })}
+            track={{
+              event: "contact_clicked",
+              props: { channel: "github", location: "footer" },
+            }}
           >
             {t("footer.githubLabel")}
-          </a>
+          </ExternalLink>
           <a href="#hero">{t("footer.backToTop")}</a>
         </Links>
       </Bottom>

@@ -14,7 +14,7 @@ import { rememberScroll } from "../../utils/returnNav";
 import { useImagePreload } from "../../utils/useImagePreload";
 import { useCopy } from "../../utils/copy";
 import type { Repository } from "../../types";
-import { trackEvent } from "../../analytics";
+import { ExternalLink } from "../ExternalLink";
 import {
   Body,
   Case,
@@ -110,31 +110,27 @@ export const ProjectCase = ({
           {detail && <Detail>{detail}</Detail>}
           <Links>
             {demo && (
-              <a
+              <ExternalLink
                 href={demo}
-                target="_blank"
-                rel="noopener noreferrer"
                 aria-label={`${t("projectCase.liveDemoAriaLabelPrefix")}${name}`}
-                {...trackEvent("project_demo_clicked", {
-                  project: repository.name,
-                  location: "case",
-                })}
+                track={{
+                  event: "project_demo_clicked",
+                  props: { project: repository.name, location: "case" },
+                }}
               >
                 {t("projectCase.liveDemoLabel")}
-              </a>
+              </ExternalLink>
             )}
-            <a
+            <ExternalLink
               href={repository.url}
-              target="_blank"
-              rel="noopener noreferrer"
               aria-label={`${t("projectCase.codeAriaLabelPrefix")}${name}`}
-              {...trackEvent("project_code_clicked", {
-                project: repository.name,
-                location: "case",
-              })}
+              track={{
+                event: "project_code_clicked",
+                props: { project: repository.name, location: "case" },
+              }}
             >
               {t("projectCase.codeLabel")}
-            </a>
+            </ExternalLink>
           </Links>
         </Text>
       </Body>

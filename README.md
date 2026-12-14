@@ -135,7 +135,7 @@ Adding that step to a project's own deploy workflow (with a token allowed to dis
 
 - **Setup:** create the site in Umami and add its website ID as the `UMAMI_WEBSITE_ID` repository variable (_Settings → Secrets and variables → Actions → Variables_).
 - **Page views** are tracked automatically, client-side route changes included.
-- **Events** live in the tracking plan in `app/analytics.ts` and are attached with `trackEvent()`, which renders Umami's `data-umami-event` attributes — no click handlers.
+- **Events** live in the tracking plan in `app/analytics.ts`. Outbound links go through `<ExternalLink>`, whose `track` prop renders Umami's `data-umami-event` attributes — no click handlers; `trackEvent()` does the same for any other element.
 
 | Event                  | Props                                  |
 | ---------------------- | -------------------------------------- |

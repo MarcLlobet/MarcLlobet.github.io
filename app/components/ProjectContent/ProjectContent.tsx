@@ -12,7 +12,7 @@ import {
 } from "../../utils/projects";
 import type { Repository } from "../../types";
 import { useCopy } from "../../utils/copy";
-import { trackEvent } from "../../analytics";
+import { ExternalLink } from "../ExternalLink";
 import { Key, KeyHint } from "../KeyHint";
 import {
   Data,
@@ -127,29 +127,25 @@ export const ProjectContent = ({
       </Layout>
       <Links>
         {repository.homepageUrl && (
-          <a
+          <ExternalLink
             href={repository.homepageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            {...trackEvent("project_demo_clicked", {
-              project: repository.name,
-              location: "detail",
-            })}
+            track={{
+              event: "project_demo_clicked",
+              props: { project: repository.name, location: "detail" },
+            }}
           >
             {t("projectContent.liveDemoLabel")}
-          </a>
+          </ExternalLink>
         )}
-        <a
+        <ExternalLink
           href={repository.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          {...trackEvent("project_code_clicked", {
-            project: repository.name,
-            location: "detail",
-          })}
+          track={{
+            event: "project_code_clicked",
+            props: { project: repository.name, location: "detail" },
+          }}
         >
           {t("projectContent.codeLabel")}
-        </a>
+        </ExternalLink>
       </Links>
     </article>
   );
