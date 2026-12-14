@@ -137,15 +137,14 @@ Adding that step to a project's own deploy workflow (with a token allowed to dis
 - **Page views** are tracked automatically, client-side route changes included — but not the `#hash` that `useSectionHash` rewrites while scrolling (`data-exclude-hash`); section views are events instead.
 - **What's seen:** `useTrackViews` sends `section_viewed` and `project_viewed` once per page session, when a section or project becomes current (the same centre-band rule as the hash and the nav). Events tracked before Umami loads are queued.
 - **Web Vitals and JS errors** are collected by Umami itself (`data-performance`, `data-errors`).
-- **Events** live in the tracking plan in `app/analytics.ts`. Outbound links go through `<ExternalLink>`, whose `event` (a constant such as `CONTACT_CLICKED`) and `props` render Umami's `data-umami-event` attributes — no click handlers; `trackEvent()` does the same for any other element.
+- **Events** live in the tracking plan in `app/analytics.ts`. Outbound links go through `<ExternalLink>`, whose `event` (from `EVENT`, e.g. `EVENT.CONTACT_CLICKED`) and `props` render Umami's `data-umami-event` attributes — no click handlers; `trackEvent()` does the same for any other element.
 
-| Event                  | Props                                  |
-| ---------------------- | -------------------------------------- |
-| `project_demo_clicked` | `project`, `location` (case · detail)  |
-| `project_code_clicked` | `project`, `location` (case · detail)  |
-| `contact_clicked`      | `channel`, `location` (hello · footer) |
-| `section_viewed`       | `section`                              |
-| `project_viewed`       | `project`                              |
+| Event                  | Props                                                       |
+| ---------------------- | ----------------------------------------------------------- |
+| `project_link_clicked` | `project`, `link` (demo · code), `location` (case · detail) |
+| `contact_clicked`      | `location` (hello · footer)                                 |
+| `section_viewed`       | `section` (hero · projects · archive · meta · site-footer)  |
+| `project_viewed`       | `project`                                                   |
 
 ## Design
 

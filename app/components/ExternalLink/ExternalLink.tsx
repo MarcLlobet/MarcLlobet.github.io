@@ -16,8 +16,8 @@ export type ExternalLinkProps = Omit<
  *
  *   <ExternalLink
  *     href={githubUrl}
- *     event={CONTACT_CLICKED}
- *     props={{ channel: "github", location: "footer" }}
+ *     event={EVENT.CONTACT_CLICKED}
+ *     props={{ location: "footer" }}
  *   >
  *
  * `props` is checked against `event`, and one without the other doesn't

@@ -1,4 +1,5 @@
 import { BASE_PATH } from "./base-path";
+import type { SectionId } from "./components/ScrollScene/scene-ids";
 
 /*
  * Tracking plan — the one place that says what this site measures.
@@ -11,28 +12,35 @@ import { BASE_PATH } from "./base-path";
  * Umami is cookieless and stores no personal data, so no consent banner is
  * needed — never put identifiers or free text in these props.
  *
- * Names are object_action, past tense. Add an event here first — a constant
- * for its name and its props below; the types stop anything that isn't in
- * the plan from reaching the markup.
+ * Names are object_action, past tense. Add an event here first — its name
+ * in EVENT and its props in AnalyticsEvents; the types stop anything that
+ * isn't in the plan from reaching the markup. Prefer a prop on an existing
+ * event to a new event, and a union of known values to a bare string.
  */
 
-/** Live demo link of a project, from its case on the home page or its own page. */
-export const PROJECT_DEMO_CLICKED = "project_demo_clicked";
-/** "Code" link to a project's repository. */
-export const PROJECT_CODE_CLICKED = "project_code_clicked";
-/** A way to get in touch: the footer's big "hello" or its GitHub link. */
-export const CONTACT_CLICKED = "contact_clicked";
-/** A home-page section reached the middle of the screen — once per page session. */
-export const SECTION_VIEWED = "section_viewed";
-/** A featured project's case reached the middle of the screen — once per page session. */
-export const PROJECT_VIEWED = "project_viewed";
+export const EVENT = {
+  /** A project's "Live demo" or "Code" link, from its case on the home page or its own page. */
+  PROJECT_LINK_CLICKED: "project_link_clicked",
+  /** A way to get in touch: the footer's big "hello" or its GitHub link. */
+  CONTACT_CLICKED: "contact_clicked",
+  /** A home-page section reached the middle of the screen — once per page session. */
+  SECTION_VIEWED: "section_viewed",
+  /** A featured project's case reached the middle of the screen — once per page session. */
+  PROJECT_VIEWED: "project_viewed",
+} as const;
+
+/** Where a project's links are shown: its case on the home page, or its own page. */
+export type ProjectPlacement = "case" | "detail";
 
 export type AnalyticsEvents = {
-  [PROJECT_DEMO_CLICKED]: { project: string; location: "case" | "detail" };
-  [PROJECT_CODE_CLICKED]: { project: string; location: "case" | "detail" };
-  [CONTACT_CLICKED]: { channel: "github"; location: "hello" | "footer" };
-  [SECTION_VIEWED]: { section: string };
-  [PROJECT_VIEWED]: { project: string };
+  [EVENT.PROJECT_LINK_CLICKED]: {
+    project: string;
+    link: "demo" | "code";
+    location: ProjectPlacement;
+  };
+  [EVENT.CONTACT_CLICKED]: { location: "hello" | "footer" };
+  [EVENT.SECTION_VIEWED]: { section: SectionId };
+  [EVENT.PROJECT_VIEWED]: { project: string };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;

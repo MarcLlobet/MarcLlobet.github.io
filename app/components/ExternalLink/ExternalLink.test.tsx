@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ExternalLink } from "./ExternalLink";
-import { PROJECT_CODE_CLICKED } from "../../analytics";
+import { EVENT } from "../../analytics";
 
 describe("ExternalLink", () => {
   it("opens in a new tab without a handle on this page", () => {
@@ -16,15 +16,16 @@ describe("ExternalLink", () => {
     render(
       <ExternalLink
         href="https://example.com"
-        event={PROJECT_CODE_CLICKED}
-        props={{ project: "ts-only", location: "detail" }}
+        event={EVENT.PROJECT_LINK_CLICKED}
+        props={{ project: "ts-only", link: "code", location: "detail" }}
       >
         Code
       </ExternalLink>,
     );
     const link = screen.getByRole("link", { name: "Code" });
-    expect(link).toHaveAttribute("data-umami-event", "project_code_clicked");
+    expect(link).toHaveAttribute("data-umami-event", "project_link_clicked");
     expect(link).toHaveAttribute("data-umami-event-project", "ts-only");
+    expect(link).toHaveAttribute("data-umami-event-link", "code");
     expect(link).toHaveAttribute("data-umami-event-location", "detail");
   });
 

@@ -15,7 +15,7 @@ import { useImagePreload } from "../../utils/useImagePreload";
 import { useCopy } from "../../utils/copy";
 import type { Repository } from "../../types";
 import { ExternalLink } from "../ExternalLink";
-import { PROJECT_CODE_CLICKED, PROJECT_DEMO_CLICKED } from "../../analytics";
+import { EVENT } from "../../analytics";
 import {
   Body,
   Case,
@@ -114,8 +114,12 @@ export const ProjectCase = ({
               <ExternalLink
                 href={demo}
                 aria-label={`${t("projectCase.liveDemoAriaLabelPrefix")}${name}`}
-                event={PROJECT_DEMO_CLICKED}
-                props={{ project: repository.name, location: "case" }}
+                event={EVENT.PROJECT_LINK_CLICKED}
+                props={{
+                  project: repository.name,
+                  link: "demo",
+                  location: "case",
+                }}
               >
                 {t("projectCase.liveDemoLabel")}
               </ExternalLink>
@@ -123,8 +127,12 @@ export const ProjectCase = ({
             <ExternalLink
               href={repository.url}
               aria-label={`${t("projectCase.codeAriaLabelPrefix")}${name}`}
-              event={PROJECT_CODE_CLICKED}
-              props={{ project: repository.name, location: "case" }}
+              event={EVENT.PROJECT_LINK_CLICKED}
+              props={{
+                project: repository.name,
+                link: "code",
+                location: "case",
+              }}
             >
               {t("projectCase.codeLabel")}
             </ExternalLink>

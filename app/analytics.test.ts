@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  EVENT,
   flushPending,
   getAnalyticsConfig,
   resetTracking,
@@ -28,13 +29,15 @@ describe("getAnalyticsConfig", () => {
 describe("trackEvent", () => {
   it("maps an event and its props to Umami data attributes", () => {
     expect(
-      trackEvent("project_demo_clicked", {
+      trackEvent(EVENT.PROJECT_LINK_CLICKED, {
         project: "ts-only",
+        link: "demo",
         location: "case",
       }),
     ).toEqual({
-      "data-umami-event": "project_demo_clicked",
+      "data-umami-event": "project_link_clicked",
       "data-umami-event-project": "ts-only",
+      "data-umami-event-link": "demo",
       "data-umami-event-location": "case",
     });
   });
@@ -54,15 +57,15 @@ describe("track", () => {
 
   it("sends straight to Umami once it's loaded", () => {
     window.umami = umami;
-    track({ event: "section_viewed", props: { section: "hero" } });
+    track({ event: EVENT.SECTION_VIEWED, props: { section: "hero" } });
     expect(umami.track).toHaveBeenCalledWith("section_viewed", {
       section: "hero",
     });
   });
 
   it("queues events sent before Umami loads and flushes them in order", () => {
-    track({ event: "section_viewed", props: { section: "hero" } });
-    track({ event: "project_viewed", props: { project: "ts-only" } });
+    track({ event: EVENT.SECTION_VIEWED, props: { section: "hero" } });
+    track({ event: EVENT.PROJECT_VIEWED, props: { project: "ts-only" } });
     expect(umami.track).not.toHaveBeenCalled();
 
     window.umami = umami;
@@ -78,9 +81,9 @@ describe("track", () => {
 
   it("trackOnce sends each event + props combination only once", () => {
     window.umami = umami;
-    trackOnce({ event: "section_viewed", props: { section: "hero" } });
-    trackOnce({ event: "section_viewed", props: { section: "hero" } });
-    trackOnce({ event: "section_viewed", props: { section: "meta" } });
+    trackOnce({ event: EVENT.SECTION_VIEWED, props: { section: "hero" } });
+    trackOnce({ event: EVENT.SECTION_VIEWED, props: { section: "hero" } });
+    trackOnce({ event: EVENT.SECTION_VIEWED, props: { section: "meta" } });
     expect(umami.track).toHaveBeenCalledTimes(2);
   });
 });

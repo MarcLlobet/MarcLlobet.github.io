@@ -5,7 +5,7 @@ import { mono } from "../../styles";
 import { copy } from "../../content/copy";
 import { useCopy } from "../../utils/copy";
 import { ExternalLink } from "../ExternalLink";
-import { CONTACT_CLICKED } from "../../analytics";
+import { EVENT } from "../../analytics";
 
 /*
  * One screen minus the site's own header above it, same as Hero: the gap
@@ -137,8 +137,8 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
         <div>
           <Hello
             href={githubUrl}
-            event={CONTACT_CLICKED}
-            props={{ channel: "github", location: "hello" }}
+            event={EVENT.CONTACT_CLICKED}
+            props={{ location: "hello" }}
           >
             {[...HELLO].map((letter, i) => (
               <span key={i}>{letter === " " ? " " : letter}</span>
@@ -152,8 +152,8 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
         <Links>
           <ExternalLink
             href={githubUrl}
-            event={CONTACT_CLICKED}
-            props={{ channel: "github", location: "footer" }}
+            event={EVENT.CONTACT_CLICKED}
+            props={{ location: "footer" }}
           >
             {t("footer.githubLabel")}
           </ExternalLink>

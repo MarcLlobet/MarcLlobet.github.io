@@ -13,7 +13,7 @@ import {
 import type { Repository } from "../../types";
 import { useCopy } from "../../utils/copy";
 import { ExternalLink } from "../ExternalLink";
-import { PROJECT_CODE_CLICKED, PROJECT_DEMO_CLICKED } from "../../analytics";
+import { EVENT } from "../../analytics";
 import { Key, KeyHint } from "../KeyHint";
 import {
   Data,
@@ -130,16 +130,20 @@ export const ProjectContent = ({
         {repository.homepageUrl && (
           <ExternalLink
             href={repository.homepageUrl}
-            event={PROJECT_DEMO_CLICKED}
-            props={{ project: repository.name, location: "detail" }}
+            event={EVENT.PROJECT_LINK_CLICKED}
+            props={{
+              project: repository.name,
+              link: "demo",
+              location: "detail",
+            }}
           >
             {t("projectContent.liveDemoLabel")}
           </ExternalLink>
         )}
         <ExternalLink
           href={repository.url}
-          event={PROJECT_CODE_CLICKED}
-          props={{ project: repository.name, location: "detail" }}
+          event={EVENT.PROJECT_LINK_CLICKED}
+          props={{ project: repository.name, link: "code", location: "detail" }}
         >
           {t("projectContent.codeLabel")}
         </ExternalLink>

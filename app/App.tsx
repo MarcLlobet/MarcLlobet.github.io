@@ -13,6 +13,7 @@ import {
   ARCHIVE,
   META,
   SITE_FOOTER,
+  type SectionId,
 } from "./components/ScrollScene/scene-ids";
 import { SiteFooter } from "./components/SiteFooter";
 import { Key } from "./components/KeyHint";
@@ -165,7 +166,7 @@ export const App = ({
    * of at the top — a no-op on any other mount. */
   useRestoreScroll();
 
-  const sectionIds =
+  const sectionIds: SectionId[] =
     archive.length > 0
       ? [HERO, PROJECTS, ARCHIVE, META, SITE_FOOTER]
       : [HERO, PROJECTS, META, SITE_FOOTER];
