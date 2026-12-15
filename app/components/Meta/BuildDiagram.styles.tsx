@@ -262,6 +262,7 @@ export const Matrix = styled.div`
 
   ${[1, 2, 3].map(
     (n) => css`
+      /* stylelint-disable at-rule-prelude-no-invalid -- the queries are built from the sizes above */
       @container ${fits(rowsNeed(n))} {
         ${rowsLayout(n)}
       }
@@ -273,6 +274,7 @@ export const Matrix = styled.div`
       @container wide ${fits(rowsNeed(n))} {
         ${rowsLayout(n)}
       }
+      /* stylelint-enable at-rule-prelude-no-invalid */
     `,
   )}
 `;
