@@ -2,6 +2,7 @@
 
 import styled from "styled-components";
 import { mono } from "../../styles";
+import { DIAGRAM_MIN_BLOCK } from "./BuildDiagram.styles";
 
 /*
  * One screen minus the site's own header above it, same as Hero and
@@ -87,6 +88,12 @@ export const Detail = styled.p`
 export const Layout = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
+  /*
+   * The text row can't outgrow the section, so the diagram beside it is
+   * never taller than the room there is; text that doesn't fit overflows
+   * down from its own row (DescSlot's auto margins), never over the title.
+   */
+  grid-template-rows: auto minmax(0, auto);
   grid-template-areas: "title diagram" "desc diagram";
   align-items: center;
   gap: clamp(1rem, 3svh, 2rem) clamp(1.5rem, 4vw, 3rem);
@@ -95,12 +102,14 @@ export const Layout = styled.div`
 
   @media (orientation: portrait) {
     grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(${DIAGRAM_MIN_BLOCK}, 1fr) auto;
     grid-template-areas: "title" "diagram" "desc";
   }
 `;
 
 export const DescSlot = styled.div`
   grid-area: desc;
+  margin-block: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -108,16 +117,26 @@ export const DescSlot = styled.div`
   min-inline-size: 0;
 `;
 
+/*
+ * A size container: the diagram picks how many screens to show from this
+ * box (BuildDiagram), so it gets all the room the text leaves — both rows
+ * beside it in landscape, the row between title and text in portrait. The
+ * name tells the diagram which layout suits the page at a tie.
+ */
 export const DiagramSlot = styled.div`
   grid-area: diagram;
+  align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: center;
   min-inline-size: 0;
-  min-block-size: 0;
+  min-block-size: ${DIAGRAM_MIN_BLOCK};
+  container-type: size;
+  container-name: wide;
 
   @media (orientation: portrait) {
     justify-content: flex-start;
+    container-name: tall;
   }
 `;
 
