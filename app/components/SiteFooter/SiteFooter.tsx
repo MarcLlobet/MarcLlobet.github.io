@@ -8,13 +8,8 @@ import { ExternalLink } from "../ExternalLink";
 import { EVENT } from "../../analytics";
 
 /*
- * One screen minus the site's own header above it, same as Hero: the gap
- * distributes whatever room is left between the three rows rather than
- * inflating the section past what's actually left of the viewport. No
- * padding-block-start: the border-block-start useOverlapStack applies to
- * this section is the only separation from Meta above it — same as
- * Projects and Archive's own headers, which sit flush too — so the header
- * doesn't end up with extra space above it that those don't have. The
+ * The last screen: "Say hello" is its title, so it has no header row of
+ * its own. The space around it pushes the small print to the bottom. The
  * position/z-index/background/overlap that let this cover Meta's tail end
  * are applied in JS, by useOverlapStack.
  */
@@ -22,23 +17,10 @@ const Footer = styled.footer`
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(1.5rem, 4svh, 3rem);
-  block-size: calc(100svh - 3.5rem);
-  padding-block-end: clamp(1rem, 4svh, 2rem);
-  scroll-margin-block-start: 3.5rem;
-`;
-
-/* The compact row — eyebrow and detail — sits above the big "Say hello". */
-const Header = styled.div`
-  ${mono}
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  padding-block: 0.75rem;
-  border-block-end: 1px solid var(--color-line);
-  color: var(--color-muted);
+  gap: var(--space-xl);
+  min-block-size: calc(100svh - var(--nav-block-size));
+  padding-block: var(--space-section) clamp(1rem, 4svh, 2rem);
+  scroll-margin-block-start: var(--nav-block-size);
 `;
 
 const Top = styled.div`
@@ -55,10 +37,10 @@ const HELLO = copy["footer.hello"];
 
 const Hello = styled(ExternalLink)`
   display: block;
-  font-size: clamp(3.5rem, min(11vw, 20svh), 10.5rem);
+  font-size: clamp(3rem, min(9vw, 16svh), 8rem);
   line-height: 0.9;
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   color: var(--color-heading);
 
   span {
@@ -129,10 +111,6 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
   const { t } = useCopy();
   return (
     <Footer id={id}>
-      <Header>
-        <span>{t("footer.getInTouch")}</span>
-        <span>{t("footer.detail")}</span>
-      </Header>
       <Top>
         <div>
           <Hello

@@ -8,30 +8,7 @@ const NO_HOVER = "(hover: none), (max-width: 760px)";
 /* The position/z-index/background/overlap that let this cover Projects'
  * tail end are applied in JS, by useOverlapStack. */
 export const Section = styled.section`
-  padding-block-end: clamp(1.5rem, 6svh, 3rem);
-`;
-
-/* The compact row — eyebrow and detail — sits above the big title. */
-export const Header = styled.div`
-  ${mono}
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding-block: 0.75rem;
-  border-block-end: 1px solid var(--color-line);
-  color: var(--color-muted);
-`;
-
-export const Title = styled.h2`
-  margin-block: clamp(1.5rem, 5svh, 3rem);
-  padding-block: 0;
-  font-family: var(--font-sans);
-  font-size: clamp(3.5rem, min(9vw, 16svh), 8.5rem);
-  line-height: 0.9;
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  color: var(--color-heading);
+  padding-block-end: var(--space-section);
 `;
 
 export const List = styled.ol`
@@ -55,7 +32,7 @@ export const Row = styled.a<{ $accent: string }>`
   grid-template-columns: 3rem minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 0.25rem 1.5rem;
-  padding-block: 1.125rem;
+  padding-block: clamp(1.25rem, 3svh, 1.75rem);
   border-block-start: 1px solid var(--color-line);
   color: var(--color-text);
 
@@ -79,10 +56,10 @@ export const RowName = styled.span`
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  font-size: clamp(1.625rem, 3.4vw, 3rem);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
   line-height: 1.05;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 `;
 

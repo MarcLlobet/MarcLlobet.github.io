@@ -4,7 +4,7 @@ import { createGlobalStyle } from "styled-components";
 import { THEME_REVEAL_MS } from "./utils/theme";
 
 /*
- * Typography: Space Grotesk for everything you read, JetBrains Mono for
+ * Typography: Bricolage Grotesque for everything you read, JetBrains Mono for
  * labels, counters and metadata. Both are variable fonts, self-hosted and
  * loaded via next/font/local (app/fonts.ts), which sets --font-sans and
  * --font-mono on <html> — so they're not redeclared here.
@@ -36,6 +36,13 @@ const GenericStyles = `
   --space-stack: clamp(var(--space-xs), 2svh, var(--space-m));
   --space-section-end: clamp(var(--space-s), 4svh, var(--space-xl));
   --space-rail: clamp(var(--space-2xs), 4svh, var(--nav-block-size));
+  /* Room above a section's title, and between it and what follows */
+  --space-section: clamp(var(--space-xl), 12svh, 8rem);
+  --space-head-end: clamp(var(--space-m), 6svh, var(--space-2xl));
+
+  /* Display sizes: a section title, and a project's name (one step up) */
+  --text-section: clamp(2.5rem, min(6.5vw, 12svh), 6rem);
+  --text-project: clamp(2.5rem, min(8vw, 13svh), 7.5rem);
 
   --nav-block-size: 3.5rem;
   --tap-target: 2.75rem;

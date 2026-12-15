@@ -6,16 +6,17 @@ import { hasModifier, isDesktop, isTypingTarget } from "./keyTargets";
 const STEP_KEYS = new Set(["ArrowDown", "ArrowUp"]);
 
 /**
- * Screen-by-screen navigation for the home page (see screenStepsRuntime),
- * loaded only when it can be used: on a desktop (mouse or trackpad), and
- * only once someone presses a key or turns the wheel. A phone never loads
- * it, and nor does a desktop visit that only clicks.
+ * Screen-by-screen keyboard navigation for the home page (see
+ * screenStepsRuntime), loaded only when it can be used: on a desktop, and
+ * only once someone presses a key. A phone never loads it, and nor does a
+ * visit that only scrolls or clicks. The mouse wheel and trackpad scroll
+ * freely: nothing here snaps.
  *
- * The input that triggers the load isn't lost: an arrow key's own scroll
- * is held back right away, and the module acts on that same key (or wheel
- * gesture) as soon as it arrives.
+ * The key that triggers the load isn't lost: an arrow key's own scroll is
+ * held back right away, and the module acts on that same key as soon as it
+ * arrives.
  */
-export const useScreenSteps = (ids: string[], snapCount: number) => {
+export const useScreenSteps = (ids: string[]) => {
   const key = ids.join(",");
 
   useEffect(() => {
@@ -23,51 +24,29 @@ export const useScreenSteps = (ids: string[], snapCount: number) => {
 
     let cancelled = false;
     let stop: (() => void) | null = null;
-    /*
-     * Where the page last came to rest, so the module can measure the wheel
-     * gesture that loads it — by the time a wheel event is handled, the
-     * browser may already have scrolled for it.
-     */
-    let restY = window.scrollY;
-    const hasScrollEnd = "onscrollend" in window;
-    const onScrollEnd = () => {
-      restY = window.scrollY;
-    };
 
-    const load = (event: KeyboardEvent | WheelEvent) => {
-      window.removeEventListener("keydown", load);
-      window.removeEventListener("wheel", load);
-      window.removeEventListener("scrollend", onScrollEnd);
-
+    const load = (event: KeyboardEvent) => {
       if (
-        event instanceof KeyboardEvent &&
-        STEP_KEYS.has(event.key) &&
-        !event.defaultPrevented &&
-        !hasModifier(event) &&
-        !isTypingTarget(event.target)
+        hasModifier(event) ||
+        isTypingTarget(event.target) ||
+        event.defaultPrevented
       )
-        event.preventDefault();
+        return;
+      if (!STEP_KEYS.has(event.key) && event.key !== "Enter") return;
+      window.removeEventListener("keydown", load);
+      if (STEP_KEYS.has(event.key)) event.preventDefault();
 
-      /* Without scrollend there's nothing better to go on. */
-      if (!hasScrollEnd) restY = window.scrollY;
       import("./screenStepsRuntime").then(({ startScreenSteps }) => {
         if (cancelled) return;
-        stop = startScreenSteps(key.split(",").filter(Boolean), snapCount, {
-          event,
-          restY,
-        });
+        stop = startScreenSteps(key.split(",").filter(Boolean), event);
       });
     };
 
     window.addEventListener("keydown", load);
-    window.addEventListener("wheel", load, { passive: true });
-    window.addEventListener("scrollend", onScrollEnd, { passive: true });
     return () => {
       cancelled = true;
       window.removeEventListener("keydown", load);
-      window.removeEventListener("wheel", load);
-      window.removeEventListener("scrollend", onScrollEnd);
       stop?.();
     };
-  }, [key, snapCount]);
+  }, [key]);
 };

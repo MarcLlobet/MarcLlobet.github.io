@@ -166,7 +166,7 @@ The site supports both light and dark (default) themes.
 
 Two variable fonts, both under the SIL Open Font License and served from `app/public/fonts`:
 
-- **Space Grotesk** (`--font-sans`, weights 300–700) for names, headings and running text.
+- **Bricolage Grotesque** (`--font-sans`, weights 200–800, optical size 12–96) for names, headings and running text.
 - **JetBrains Mono** (`--font-mono`, weights 100–800) for labels, counters and metadata, always in small uppercase.
 
 Use the tokens, never a font name, so a future change happens in one place (`GlobalStyles.tsx`).

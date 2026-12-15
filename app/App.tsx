@@ -24,6 +24,7 @@ import { useSectionHash } from "./utils/useSectionHash";
 import { useTrackViews } from "./utils/useTrackViews";
 import { useOverlapStack } from "./utils/useOverlapStack";
 import { useScreenSteps } from "./utils/useScreenSteps";
+import { SectionHead } from "./components/SectionHead";
 import { useRestoreScroll } from "./utils/useRestoreScroll";
 import { GITHUB_URL } from "./constants";
 import {
@@ -40,10 +41,8 @@ import {
   NameLine,
   PitchDetail,
   Projects,
-  ProjectsHeader,
   ShapeSlot,
   Tagline,
-  Title,
 } from "./App.styles";
 import type { Repository, SiteRepository } from "./types";
 import { copy } from "./content/copy";
@@ -184,14 +183,13 @@ export const App = ({
   useTrackViews(sectionIds, projectIds);
 
   /*
-   * One screen at a time from the keyboard (↑/↓, Enter opens a project),
-   * and the hero plus every project snap with a mouse or trackpad.
+   * One screen at a time from the keyboard (↑/↓, Enter opens a project);
+   * the wheel and trackpad scroll freely.
    */
   useScreenSteps(
     archive.length > 0
       ? [HERO, ...projectIds, ARCHIVE, META, SITE_FOOTER]
       : [HERO, ...projectIds, META, SITE_FOOTER],
-    1 + projectIds.length,
   );
 
   return (
@@ -206,13 +204,14 @@ export const App = ({
         languages={languages}
       />
       <Projects id={PROJECTS} aria-labelledby="projects-title">
-        <ProjectsHeader>
-          <span>{t("home.eyebrow")}</span>
-          <span>
-            ({pad(total)}) {t("home.pinnedSuffix")}
-          </span>
-        </ProjectsHeader>
-        <Title id="projects-title">{t("home.title")}</Title>
+        <SectionHead
+          titleId="projects-title"
+          title={t("home.title")}
+          caption={[
+            t("home.eyebrow"),
+            `(${pad(total)}) ${t("home.pinnedSuffix")}`,
+          ]}
+        />
         {featured.map(({ repository, accent, kind }, index) => (
           <ProjectCase
             key={repository.id}

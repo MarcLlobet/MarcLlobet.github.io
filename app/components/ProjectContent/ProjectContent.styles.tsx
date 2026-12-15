@@ -31,7 +31,7 @@ export const Title = styled.h1`
   font-size: clamp(2rem, min(6vw, 9svh), 4.5rem);
   line-height: 0.95;
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   color: var(--color-heading);
 `;
 

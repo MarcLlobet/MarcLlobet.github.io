@@ -6,9 +6,14 @@ import localFont from "next/font/local";
  * match this font's own metrics, so the page doesn't reflow once the real
  * font swaps in.
  */
-export const spaceGrotesk = localFont({
-  src: "./public/fonts/space-grotesk/SpaceGrotesk-Variable.woff2",
-  weight: "300 700",
+/*
+ * Bricolage Grotesque, subset to Latin and Latin Extended-A (Catalan included)
+ * and pinned to its normal width; the optical-size axis stays, so headings
+ * get the tighter display cut and running text the sturdier small one.
+ */
+export const bricolageGrotesque = localFont({
+  src: "./public/fonts/bricolage-grotesque/BricolageGrotesque-Variable.woff2",
+  weight: "200 800",
   variable: "--font-sans",
   display: "swap",
 });

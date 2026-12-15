@@ -39,7 +39,7 @@ const CAPTION = 1.125; // a caption's line plus its gap to the screen
 const STAGES = 5;
 const DOT = 0.4375;
 /** One row per stage: its label, then its screens. */
-const ROWS = { label: 5.5, gap: 0.625, min: 4.5, max: 8 };
+const ROWS = { label: 5.5, gap: 0.625, min: 4.5, max: 6.5 };
 /** One column per stage: its label on top, then its screens. */
 const COLUMNS = { head: 2, gap: 0.375, rowGap: 0.5, min: 3.25, max: 6.5 };
 /** Columns with tool names but no screens: the label row and three names. */

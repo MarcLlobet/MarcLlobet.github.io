@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import StyledComponentsRegistry from "./registry";
 import { GlobalStyles } from "./GlobalStyles";
-import { spaceGrotesk, jetbrainsMono } from "./fonts";
+import { bricolageGrotesque, jetbrainsMono } from "./fonts";
 import { THEME_INIT_SCRIPT } from "./theme-init-script";
 import { BASE_PATH } from "./base-path";
 import { getPortfolioData } from "./data/github";
@@ -66,7 +66,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${bricolageGrotesque.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <script

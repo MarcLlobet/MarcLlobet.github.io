@@ -5,17 +5,16 @@ import { REPO_URL } from "../../constants";
 import { ExternalLink } from "../ExternalLink";
 import { splitDescription } from "../../utils/projects";
 import type { SiteRepository } from "../../types";
+import { SectionHead } from "../SectionHead";
 import { BuildDiagram } from "./BuildDiagram";
 import {
   Detail,
   DescSlot,
   DiagramSlot,
-  Header,
   Layout,
   Lead,
   Links,
   Section,
-  Title,
 } from "./Meta.styles";
 
 export type MetaProps = {
@@ -33,12 +32,12 @@ export const Meta = ({ id, repository }: MetaProps) => {
 
   return (
     <Section id={id} aria-labelledby="meta-title">
-      <Header>
-        <span>{t("metaSection.eyebrow")}</span>
-        <span>{t("metaSection.detail")}</span>
-      </Header>
+      <SectionHead
+        titleId="meta-title"
+        title={t("metaSection.title")}
+        caption={[t("metaSection.eyebrow"), t("metaSection.detail")]}
+      />
       <Layout>
-        <Title id="meta-title">{t("metaSection.title")}</Title>
         <DiagramSlot>
           <BuildDiagram />
         </DiagramSlot>

@@ -4,11 +4,9 @@ import styled, { keyframes } from "styled-components";
 import { desktopOnly, mono } from "./styles";
 
 /*
- * One screen minus the site's own header above it (fixed height, no longer
- * shrinking on scroll): tagline, name/triangle and bio/facts all land
- * within it, the gap distributing whatever room is left between the three
- * rows rather than inflating the section past what's actually left of the
- * viewport. scroll-margin-block-start matches the header's height too, so
+ * At least one screen minus the site's own header above it: tagline,
+ * name/triangle and bio/facts, the gap distributing whatever room is left
+ * between the three rows. On a short screen it grows rather than squeezing. scroll-margin-block-start matches the header's height too, so
  * jumping here via an anchor link doesn't land with its top hidden under it.
  */
 export const HeroSection = styled.div`
@@ -16,9 +14,9 @@ export const HeroSection = styled.div`
   flex-direction: column;
   justify-content: space-between;
   gap: clamp(1rem, 3svh, 2rem);
-  block-size: calc(100svh - 3.5rem);
-  padding-block: clamp(1rem, 4svh, 2rem);
-  scroll-margin-block-start: 3.5rem;
+  min-block-size: calc(100svh - var(--nav-block-size));
+  padding-block: clamp(1.5rem, 6svh, 3.5rem);
+  scroll-margin-block-start: var(--nav-block-size);
 `;
 
 /* The tagline alone, full width, above the name/triangle row. */
@@ -50,7 +48,7 @@ export const Name = styled.h1`
   font-size: clamp(2.5rem, min(7vw, 10svh), 5.5rem);
   line-height: 1.1;
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.015em;
   color: var(--color-heading);
   padding-block-end: 0.05em;
 `;
@@ -125,30 +123,6 @@ export const Facts = styled.dl`
  */
 export const Projects = styled.section`
   overflow: clip visible;
-`;
-
-/* The compact row — eyebrow and detail — sits above the big title. */
-export const ProjectsHeader = styled.div`
-  ${mono}
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding-block: 0.75rem;
-  border-block-end: 1px solid var(--color-line);
-  color: var(--color-muted);
-`;
-
-/* Same scale as Archive's own title: Projects is a chapter like any other. */
-export const Title = styled.h2`
-  margin-block: clamp(1.5rem, 5svh, 3rem);
-  padding-block: 0;
-  font-family: var(--font-sans);
-  font-size: clamp(3.5rem, min(9vw, 16svh), 8.5rem);
-  line-height: 0.9;
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  color: var(--color-heading);
 `;
 
 export const EmptyProjects = styled.p`
