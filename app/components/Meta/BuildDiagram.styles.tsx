@@ -1,6 +1,6 @@
 "use client";
 
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 import { mono } from "../../styles";
 
 export const Figure = styled.figure`
@@ -12,10 +12,7 @@ export const Figure = styled.figure`
   min-block-size: 0;
 `;
 
-/* Carries the same meaning as the diagram, for anyone not seeing it (screen
- * reader, or a browser old enough that ResizeObserver never fires and no
- * mockup ever draws) — the Track itself is aria-hidden, this is the real
- * accessible content. */
+/* The diagram's real, accessible content; the Matrix itself is aria-hidden. */
 export const VisuallyHidden = styled.ol`
   position: absolute;
   inline-size: 1px;
@@ -29,197 +26,131 @@ export const VisuallyHidden = styled.ol`
 `;
 
 /*
- * One grid, not a flex row/column plus separately-aligned connectors: every
- * Frame, NodeLabel and Connector is placed on it directly (each knows its
- * own fixed DOM position — see the nth-child rules below), so a connector
- * always shares the exact column (landscape) or row (portrait) a box sits
- * in, rather than being centered across a wider area that also includes
- * the label. Landscape runs frame+label pairs down a 4-node column,
- * connectors between them in the frame column only; portrait transposes
- * that into a single frame row and a single label row across 4 node
- * columns, connectors in narrow columns between them.
- *
- * Children always come in the same repeating order — Frame, NodeLabel,
- * Connector, Frame, NodeLabel, Connector, … Frame, NodeLabel (no trailing
- * connector) — so each one's own styled-component below can target its
- * index with a plain :nth-child() instead of an inline style. Both
- * grid-row and grid-column are set together on every nth-child rule (even
- * the axis that isn't changing) so landscape and portrait stay at equal
- * selector specificity — otherwise the orientation that loses would never
- * actually override the other's placement.
+ * Landscape: one row per stage, its label then its three tools. Portrait:
+ * the same matrix transposed, one column per stage with its label on top.
+ * Screens are sized from the viewport so all five stages fit the section.
  */
-export const Track = styled.div`
+export const Matrix = styled.div`
+  --gap: 0.625rem;
+  --frame-w: min(
+    calc(clamp(2.75rem, calc((100svh - 17rem) / 5), 5.5rem) * 4 / 3),
+    calc((50vw - 10rem) / 3)
+  );
   display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  column-gap: 0.625rem;
-  row-gap: 0.375rem;
+  grid-template-columns: auto repeat(3, var(--frame-w));
+  grid-template-rows: repeat(5, auto);
+  gap: var(--gap);
   align-items: center;
 
   @media (orientation: portrait) {
-    grid-template-columns: 1fr 0.875rem 1fr 0.875rem 1fr 0.875rem 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 0.25rem;
-    row-gap: 0.25rem;
+    --gap: 0.375rem;
+    --frame-w: min(calc((100vw - 2rem - 4 * var(--gap)) / 5), 6rem);
+    grid-template-columns: repeat(5, var(--frame-w));
+    grid-template-rows: auto repeat(3, auto);
+    row-gap: 0.5rem;
   }
 `;
 
-/* Same frame a project's own mockup sits in: a bordered window, nothing
- * fancier — data-play="always" is the same attribute ProjectContent uses to
- * keep a mockup's loop animations (pulse, wave, blink…) running
- * continuously instead of only on hover. */
+const RAIL = "var(--color-line-strong)";
+
+/*
+ * A stage's name on the rail: a dot per stage and a line on to the next
+ * one, down the label column (landscape) or along the label row (portrait).
+ */
+export const Stage = styled.span<{ $stage: number; $last: boolean }>`
+  ${mono}
+  position: relative;
+  grid-row: ${({ $stage }) => $stage + 1};
+  grid-column: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-inline: 1rem 0.5rem;
+  font-size: 0.6875rem;
+  color: var(--color-text);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 50%;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    translate: 0 -50%;
+  }
+
+  ${({ $last }) =>
+    !$last &&
+    css`
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: calc(0.4375rem / 2 - 0.5px);
+        inset-block: 50% calc(-50% - var(--gap));
+        inline-size: 1px;
+        background: ${RAIL};
+      }
+    `}
+
+  @media (orientation: portrait) {
+    grid-row: 1;
+    grid-column: ${({ $stage }) => $stage + 1};
+    padding: 1rem 0 0;
+    justify-content: center;
+    font-size: 0.5625rem;
+
+    &::before {
+      inset-inline-start: 50%;
+      inset-block-start: 0;
+      translate: -50% 0;
+    }
+
+    &::after {
+      inset-block: calc(0.4375rem / 2 - 0.5px) auto;
+      inset-inline: 50% calc(-50% - var(--gap));
+      inline-size: auto;
+      block-size: 1px;
+    }
+  }
+`;
+
+export const Cell = styled.div<{ $stage: number; $tool: number }>`
+  grid-row: ${({ $stage }) => $stage + 1};
+  grid-column: ${({ $tool }) => $tool + 2};
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-inline-size: 0;
+
+  @media (orientation: portrait) {
+    grid-row: ${({ $tool }) => $tool + 2};
+    grid-column: ${({ $stage }) => $stage + 1};
+  }
+`;
+
+/* The same bordered window a project's own mockup sits in. */
 export const Frame = styled.div`
   position: relative;
-  inline-size: 4.5rem;
+  inline-size: var(--frame-w);
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 0.375rem;
   border: 1px solid var(--color-line-strong);
-
-  &:nth-child(1) {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  &:nth-child(4) {
-    grid-row: 3;
-    grid-column: 1;
-  }
-  &:nth-child(7) {
-    grid-row: 5;
-    grid-column: 1;
-  }
-  &:nth-child(10) {
-    grid-row: 7;
-    grid-column: 1;
-  }
-
-  @media (orientation: portrait) {
-    justify-self: center;
-    inline-size: 100%;
-    max-inline-size: 5rem;
-
-    &:nth-child(1) {
-      grid-row: 1;
-      grid-column: 1;
-    }
-    &:nth-child(4) {
-      grid-row: 1;
-      grid-column: 3;
-    }
-    &:nth-child(7) {
-      grid-row: 1;
-      grid-column: 5;
-    }
-    &:nth-child(10) {
-      grid-row: 1;
-      grid-column: 7;
-    }
-  }
 `;
 
-export const NodeLabel = styled.span`
+export const Caption = styled.span`
   ${mono}
-  font-size: 0.6875rem;
-  color: var(--color-text);
-  overflow-wrap: break-word;
-
-  &:nth-child(2) {
-    grid-row: 1;
-    grid-column: 2;
-  }
-  &:nth-child(5) {
-    grid-row: 3;
-    grid-column: 2;
-  }
-  &:nth-child(8) {
-    grid-row: 5;
-    grid-column: 2;
-  }
-  &:nth-child(11) {
-    grid-row: 7;
-    grid-column: 2;
-  }
+  font-size: 0.5625rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
   @media (orientation: portrait) {
+    font-size: 0.5rem;
+    letter-spacing: 0.02em;
     text-align: center;
-
-    &:nth-child(2) {
-      grid-row: 2;
-      grid-column: 1;
-    }
-    &:nth-child(5) {
-      grid-row: 2;
-      grid-column: 3;
-    }
-    &:nth-child(8) {
-      grid-row: 2;
-      grid-column: 5;
-    }
-    &:nth-child(11) {
-      grid-row: 2;
-      grid-column: 7;
-    }
-  }
-`;
-
-/* Three small dots standing in for the flow between steps — the same mark
- * (var(--color-accent), the colour used anywhere something is "live") used
- * as the separator between technologies elsewhere on the site, just drawn
- * rather than the "·" character so it can rotate with the diagram. One
- * pseudo-element plus two box-shadow copies, offset along whichever axis is
- * the connecting one in this orientation. */
-export const Connector = styled.div`
-  justify-self: center;
-  align-self: center;
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
-  position: relative;
-
-  &:nth-child(3) {
-    grid-row: 2;
-    grid-column: 1;
-  }
-  &:nth-child(6) {
-    grid-row: 4;
-    grid-column: 1;
-  }
-  &:nth-child(9) {
-    grid-row: 6;
-    grid-column: 1;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    inline-size: 3px;
-    block-size: 3px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    translate: -50% -50%;
-    box-shadow:
-      0 -5px 0 var(--color-accent),
-      0 5px 0 var(--color-accent);
-  }
-
-  @media (orientation: portrait) {
-    &:nth-child(3) {
-      grid-row: 1;
-      grid-column: 2;
-    }
-    &:nth-child(6) {
-      grid-row: 1;
-      grid-column: 4;
-    }
-    &:nth-child(9) {
-      grid-row: 1;
-      grid-column: 6;
-    }
-
-    &::after {
-      box-shadow:
-        -5px 0 0 var(--color-accent),
-        5px 0 0 var(--color-accent);
-    }
   }
 `;
