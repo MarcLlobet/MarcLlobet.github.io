@@ -11,10 +11,8 @@ import { THEME_REVEAL_MS } from "./utils/theme";
  */
 const FontWeights = `
 :root {
-  --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  --font-weight-bold: 700;
 }
 `;
 
@@ -321,7 +319,7 @@ button:focus-visible {
   background: var(--color-accent-text);
   color: var(--color-bg);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   z-index: 1000;
   border-radius: 0 0 4px 4px;
 }
@@ -358,7 +356,7 @@ p {
 }
 
 b {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 h2,h3,h4,h5,h6 {

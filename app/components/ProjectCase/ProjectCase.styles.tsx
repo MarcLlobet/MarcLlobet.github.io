@@ -101,9 +101,13 @@ export const Body = styled.div`
   }
 `;
 
-/* Every project lays out the same way: frame on the start side, text on the end side. */
+/*
+ * Every project lays out the same way: frame on the start side, text on the
+ * end side. The frame is one thin line in the project's colour, the same on
+ * all four sides; the mockup fills everything inside it.
+ */
 export const Frame = styled.a`
-  /* The frame lifts its mockup instead of drawing a line */
+  /* The frame's own line is its border, not the global link underline */
   &::after {
     content: none;
   }
@@ -114,7 +118,8 @@ export const Frame = styled.a`
   aspect-ratio: 16 / 10;
   max-block-size: 68svh;
   overflow: hidden;
-  background: var(--c);
+  border: 1px solid var(--c);
+  background: var(--mk-surf);
   clip-path: inset(
     calc((1 - var(--p)) * 46%) calc((1 - var(--p)) * 3%) round 2px
   );
@@ -128,8 +133,7 @@ export const Frame = styled.a`
 
 export const Shot = styled.div`
   position: absolute;
-  inset-block: 4% 0;
-  inset-inline: 4%;
+  inset: 0;
   overflow: hidden;
   transform: scale(calc(1.16 - var(--p) * 0.16));
   transform-origin: 50% 0;

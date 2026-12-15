@@ -166,8 +166,24 @@ The site supports both light and dark (default) themes.
 
 Two variable fonts, both under the SIL Open Font License and served from `app/public/fonts`:
 
-- **Bricolage Grotesque** (`--font-sans`, weights 200–800, optical size 12–96) for names, headings and running text.
-- **JetBrains Mono** (`--font-mono`, weights 100–800) for labels, counters and metadata, always in small uppercase.
+- **Bricolage Grotesque** (`--font-sans`, weights 400–500, optical size 12–96) for names, headings and running text.
+- **JetBrains Mono** (`--font-mono`, weights 400–500) for labels, counters and metadata, always in small uppercase.
+
+Both files are cut down to what the site uses: 55 kB and 13 kB, down from 98 kB and 114 kB. They keep Basic Latin, Latin-1 and the few symbols on the page, weights 400–500 only, and only the kerning, mark and case features. To use another weight or character, re-cut them from the upstream variable fonts with [fontTools](https://github.com/fonttools/fonttools) (`pip install fonttools brotli`):
+
+```sh
+# Bricolage Grotesque: pin width, keep opsz, limit weight
+fonttools varLib.instancer "BricolageGrotesque[opsz,wdth,wght].ttf" wdth=100 wght=400:500 -o bricolage.ttf
+pyftsubset bricolage.ttf --flavor=woff2 --output-file=BricolageGrotesque-Variable.woff2 \
+  --layout-features=kern,mark,mkmk,ccmp,locl,case \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+0131,U+013F-0140,U+0152-0153,U+2013-2014,U+2018-201D,U+2022,U+2026,U+20AC,U+2190-2193"
+
+# JetBrains Mono: limit weight
+fonttools varLib.instancer "JetBrainsMono[wght].ttf" wght=400:500 -o mono.ttf
+pyftsubset mono.ttf --flavor=woff2 --output-file=JetBrainsMono-Variable.woff2 \
+  --layout-features=ccmp,locl,case,mark,mkmk,kern \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193,U+2197,U+21B5,U+232B"
+```
 
 Use the tokens, never a font name, so a future change happens in one place (`GlobalStyles.tsx`).
 

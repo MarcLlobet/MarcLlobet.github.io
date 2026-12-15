@@ -6,8 +6,7 @@ import { mono } from "../styles";
 export const Intro = styled.div`
   display: flex;
   flex-direction: column;
-  gap: clamp(1.5rem, 5svh, 2.5rem);
-  padding-block: clamp(2rem, 9svh, 6rem) clamp(2.5rem, 9svh, 5rem);
+  padding-block-end: clamp(2.5rem, 9svh, 5rem);
 `;
 
 export const Eyebrow = styled.p`
@@ -22,10 +21,10 @@ export const Eyebrow = styled.p`
 export const PageTitle = styled.h1`
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(3.5rem, min(13vw, 20svh), 12rem);
-  line-height: 0.86;
+  font-size: var(--text-project);
+  line-height: 0.9;
   font-weight: 500;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.02em;
   color: var(--color-heading);
 `;
 
@@ -155,31 +154,39 @@ export const Sample = styled.p<{ $kind: string }>`
   ${({ $kind }) =>
     $kind === "display" &&
     css`
-      font-size: clamp(3rem, min(10vw, 16svh), 7rem);
-      line-height: 0.86;
+      font-size: clamp(2.5rem, min(7vw, 10svh), 5.5rem);
+      line-height: 1.1;
       font-weight: 500;
-      letter-spacing: -0.055em;
+      letter-spacing: -0.015em;
     `}
   ${({ $kind }) =>
     $kind === "project" &&
     css`
-      font-size: clamp(2rem, min(8vw, 12svh), 5rem);
-      line-height: 0.88;
+      font-size: var(--text-project);
+      line-height: 0.9;
       font-weight: 500;
-      letter-spacing: -0.05em;
+      letter-spacing: -0.02em;
+    `}
+  ${({ $kind }) =>
+    $kind === "section" &&
+    css`
+      font-size: var(--text-section);
+      line-height: 0.9;
+      font-weight: 500;
+      letter-spacing: -0.02em;
     `}
   ${({ $kind }) =>
     $kind === "row" &&
     css`
-      font-size: clamp(1.625rem, 3.4vw, 3rem);
+      font-size: clamp(1.5rem, 2.6vw, 2.25rem);
       line-height: 1.05;
       font-weight: 500;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
     `}
   ${({ $kind }) =>
     $kind === "tagline" &&
     css`
-      font-size: clamp(1.25rem, min(2.3vw, 4svh), 2.125rem);
+      font-size: clamp(1.25rem, 1.9vw, 1.75rem);
       line-height: 1.15;
       letter-spacing: -0.02em;
     `}
@@ -288,13 +295,13 @@ export const TileFrame = styled.div<{ $accent: string; $ratio: string }>`
   aspect-ratio: ${({ $ratio }) => $ratio};
   inline-size: 100%;
   overflow: hidden;
-  background: var(--c);
+  border: 1px solid var(--c);
+  background: var(--mk-surf);
 `;
 
 export const TileShot = styled.div`
   position: absolute;
-  inset-block: 5% 0;
-  inset-inline: 5%;
+  inset: 0;
   overflow: hidden;
 `;
 

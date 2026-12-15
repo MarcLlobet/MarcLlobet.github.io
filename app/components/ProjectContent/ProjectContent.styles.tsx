@@ -43,7 +43,8 @@ export const Shot = styled.div<{ $accent: string }>`
   inline-size: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--c);
+  border: 1px solid var(--c);
+  background: var(--mk-surf);
 `;
 
 /* Scaled up a little past its frame (cropped by Shot's own overflow:hidden):
@@ -60,8 +61,7 @@ export const ShotImage = styled.img`
 
 export const ShotFallback = styled.div`
   position: absolute;
-  inset-block: 5% 0;
-  inset-inline: 5%;
+  inset: 0;
   overflow: hidden;
 `;
 
