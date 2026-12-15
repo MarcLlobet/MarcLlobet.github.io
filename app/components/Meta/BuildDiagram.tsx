@@ -106,9 +106,9 @@ const STAGES: StageDef[] = [
         "metaSection.tool.lighthouse.desc",
       ),
       tool(
-        "umami",
-        "metaSection.tool.umami.label",
-        "metaSection.tool.umami.desc",
+        "tracking",
+        "metaSection.tool.tracking.label",
+        "metaSection.tool.tracking.desc",
       ),
       tool(
         "vitals",

@@ -21,7 +21,7 @@ export type PipelineTool =
   | "previews"
   | "comment"
   | "lighthouse"
-  | "umami"
+  | "tracking"
   | "vitals";
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -441,7 +441,7 @@ export const buildPipelineScreen = (
       });
       break;
     }
-    case "umami": {
+    case "tracking": {
       const n = W > 90 ? 7 : 5;
       const gap = Math.max(1.5, page.w / (n * 4));
       const bw = (page.w - gap * (n - 1)) / n;

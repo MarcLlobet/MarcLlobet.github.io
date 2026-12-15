@@ -32,6 +32,14 @@ export const VisuallyHidden = styled.ol`
 `;
 
 /*
+ * Where the section has no room for 15 screens (a phone in landscape, or a
+ * short phone in portrait), they're hidden and each tool is just its name:
+ * the stages and the rail stay.
+ */
+const COMPACT =
+  "(orientation: landscape) and (max-height: 28rem), (orientation: portrait) and (max-height: 50rem)";
+
+/*
  * Landscape: one row per stage, its label then its three tools. Portrait:
  * the same matrix transposed, one column per stage with its label on top.
  * Screens are sized from the viewport so all five stages fit the section.
@@ -53,6 +61,11 @@ export const Matrix = styled.div`
     grid-template-rows: auto repeat(3, auto);
     row-gap: 0.5rem;
     inline-size: min(100%, calc(5 * var(--frame-max) + 4 * var(--gap)));
+  }
+
+  @media ${COMPACT} {
+    --gap: 0.375rem;
+    row-gap: 0.25rem;
   }
 `;
 
@@ -144,6 +157,10 @@ export const Frame = styled.div`
   overflow: hidden;
   border-radius: 0.375rem;
   border: 1px solid var(--color-line-strong);
+
+  @media ${COMPACT} {
+    display: none;
+  }
 `;
 
 export const Caption = styled.span`
@@ -158,5 +175,9 @@ export const Caption = styled.span`
     font-size: 0.5rem;
     letter-spacing: 0.02em;
     text-align: center;
+  }
+
+  @media ${COMPACT} {
+    font-size: 0.625rem;
   }
 `;
