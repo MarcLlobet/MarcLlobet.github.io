@@ -45,7 +45,7 @@ jobs:
         run: pnpm tsx scripts/deploy-pages.ts base-path
 
       - name: Build project
-        run: pnpm run build 2>&1 | tee build-output.log
+        run: pnpm run build
         env:
           GH_API_TOKEN: ${{ secrets.API_TOKEN }}
           GH_API_USERNAME: ${{ secrets.API_USERNAME }}
@@ -54,16 +54,6 @@ jobs:
           NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
           NO_COLOR: "1"
 
-      - name: Bundle size summary
-        run: |
-          {
-            echo "## Bundle size"
-            echo
-            echo '```'
-            sed -n '/^Route (app)/,/^$/p' build-output.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
       - name: Store this build and assemble the combined site
         run: pnpm tsx scripts/deploy-pages.ts publish
 
@@ -71,6 +61,51 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./combined
+
+  # This build's gzip sizes against production's, as its own check: both
+  # are in the Pages artifact just uploaded (production at its root, a PR
+  # in PR-<n>/), so nothing is built twice. Past the thresholds in
+  # scripts/bundle-size/measure.ts it warns; it never fails.
+  bundle-size:
+    name: Bundle size
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Download the built site
+        uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: .bundle-size
+
+      - name: Measure and compare with production
+        run: pnpm tsx scripts/bundle-size/report.ts
+
+      - name: Comment the sizes on the PR
+        if: github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v4
+        with:
+          header: bundle-size
+          path: .bundle-size/comment.md
 
   # A separate job so a deploy-pages hiccup (see below) only costs a
   # re-run of this short job, not a full rebuild — and, per GitHub's own
