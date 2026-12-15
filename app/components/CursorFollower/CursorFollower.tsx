@@ -8,6 +8,8 @@ const Dot = styled.div`
   position: fixed;
   inset-block-start: 0;
   inset-inline-start: 0;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
   /* Above everything else on the page */
   z-index: 1100;
   display: flex;
@@ -56,30 +58,31 @@ const Follower = () => {
     if (!dot) return;
     const html = document.documentElement;
     html.setAttribute("data-cursor-follower", "");
-    const target = { x: -100, y: -100 };
-    const position = { x: -100, y: -100 };
-    let frame = 0;
-
+    /*
+     * Locked to the pointer, not eased towards it: the dot stands in for the
+     * system cursor, so any trailing reads as lag. Written straight from the
+     * event (pointerrawupdate where the browser has it, which arrives as
+     * soon as the mouse moves rather than once per frame).
+     */
+    const place = (event: PointerEvent) => {
+      dot.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
+    };
     const onMove = (event: PointerEvent) => {
-      target.x = event.clientX;
-      target.y = event.clientY;
       const over = (event.target as Element | null)?.closest?.("[data-cursor]");
       dot.toggleAttribute("data-active", !!over);
       if (over && labelRef.current) {
         labelRef.current.textContent = over.getAttribute("data-cursor");
       }
     };
-    const tick = () => {
-      position.x += (target.x - position.x) * 0.2;
-      position.y += (target.y - position.y) * 0.2;
-      dot.style.transform = `translate3d(${position.x.toFixed(1)}px, ${position.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      frame = requestAnimationFrame(tick);
-    };
+    const raw = "onpointerrawupdate" in window;
+    const moveEvent = raw ? "pointerrawupdate" : "pointermove";
+    window.addEventListener(moveEvent, place as EventListener, {
+      passive: true,
+    });
     window.addEventListener("pointermove", onMove, { passive: true });
-    frame = requestAnimationFrame(tick);
     return () => {
+      window.removeEventListener(moveEvent, place as EventListener);
       window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(frame);
       html.removeAttribute("data-cursor-follower");
     };
   }, []);
