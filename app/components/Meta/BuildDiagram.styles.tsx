@@ -102,7 +102,8 @@ export const Stage = styled.span<{ $stage: number; $last: boolean }>`
   @media (orientation: portrait) {
     grid-row: 1;
     grid-column: ${({ $stage }) => $stage + 1};
-    padding: 1rem 0 0;
+    padding-block: 1rem 0;
+    padding-inline: 0;
     justify-content: center;
     font-size: 0.5625rem;
 
