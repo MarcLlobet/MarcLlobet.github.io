@@ -1,6 +1,6 @@
 "use client";
 
-import styled, { css } from "styled-components";
+import styled from "styled-components";
 import { mono } from "../../styles";
 
 export const Figure = styled.figure`
@@ -59,6 +59,7 @@ export const Matrix = styled.div`
     --frame-max: 6rem;
     grid-template-columns: repeat(5, minmax(0, var(--frame-max)));
     grid-template-rows: auto repeat(3, auto);
+    grid-auto-flow: column;
     row-gap: 0.5rem;
     inline-size: min(100%, calc(5 * var(--frame-max) + 4 * var(--gap)));
   }
@@ -75,11 +76,9 @@ const RAIL = "var(--color-line-strong)";
  * A stage's name on the rail: a dot per stage and a line on to the next
  * one, down the label column (landscape) or along the label row (portrait).
  */
-export const Stage = styled.span<{ $stage: number; $last: boolean }>`
+export const Stage = styled.span`
   ${mono}
   position: relative;
-  grid-row: ${({ $stage }) => $stage + 1};
-  grid-column: 1;
   align-self: stretch;
   display: flex;
   align-items: center;
@@ -99,22 +98,21 @@ export const Stage = styled.span<{ $stage: number; $last: boolean }>`
     translate: 0 -50%;
   }
 
-  ${({ $last }) =>
-    !$last &&
-    css`
-      &::after {
-        content: "";
-        position: absolute;
-        inset-inline-start: calc(0.4375rem / 2 - 0.5px);
-        inset-block: 50% calc(-50% - var(--gap));
-        inline-size: 1px;
-        background: ${RAIL};
-      }
-    `}
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(0.4375rem / 2 - 0.5px);
+    inset-block: 50% calc(-50% - var(--gap));
+    inline-size: 1px;
+    background: ${RAIL};
+  }
+
+  /* The last stage: four from the end, before its own three tools. */
+  &:nth-last-child(4)::after {
+    display: none;
+  }
 
   @media (orientation: portrait) {
-    grid-row: 1;
-    grid-column: ${({ $stage }) => $stage + 1};
     padding-block: 1rem 0;
     padding-inline: 0;
     justify-content: center;
@@ -135,18 +133,11 @@ export const Stage = styled.span<{ $stage: number; $last: boolean }>`
   }
 `;
 
-export const Cell = styled.div<{ $stage: number; $tool: number }>`
-  grid-row: ${({ $stage }) => $stage + 1};
-  grid-column: ${({ $tool }) => $tool + 2};
+export const Cell = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   min-inline-size: 0;
-
-  @media (orientation: portrait) {
-    grid-row: ${({ $tool }) => $tool + 2};
-    grid-column: ${({ $stage }) => $stage + 1};
-  }
 `;
 
 /* The same bordered window a project's own mockup sits in. */
