@@ -1,80 +1,157 @@
 "use client";
 
 import { Fragment } from "react";
-import { Mockup } from "../Mockup";
+import { MockupSvg } from "../Mockup/Mockup.styles";
 import { useCopy, type CopyKey } from "../../utils/copy";
-import { buildPipelineIcon, type PipelineKind } from "./pipelineShapes";
+import { SCREENS, SCREEN_VIEWBOX, type PipelineTool } from "./PipelineScreens";
 import {
-  Connector,
+  Caption,
+  Cell,
   Figure,
   Frame,
-  NodeLabel,
-  Track,
+  Matrix,
+  Stage,
   VisuallyHidden,
 } from "./BuildDiagram.styles";
 
-/*
- * Four steps, each a small drawing in pipelineShapes.ts rather than a
- * project's own mockup kind — see there for why: it buys the exact label
- * this pipeline needs (the API call, the checks gating it, pre-rendering
- * to static HTML, the deploy) instead of bending a generic kind's meaning
- * to fit, while still sharing that same file's conventions (window chrome,
- * Tone palette, one accent highlight) so nothing here looks like a
- * different drawing than the one next to it.
- */
-const NODES: { id: PipelineKind; labelKey: CopyKey; descKey: CopyKey }[] = [
+type Tool = { id: PipelineTool; label: CopyKey; desc: CopyKey };
+type StageDef = { label: CopyKey; tools: [Tool, Tool, Tool] };
+
+const tool = (id: PipelineTool, label: CopyKey, desc: CopyKey): Tool => ({
+  id,
+  label,
+  desc,
+});
+
+/** How the site is made, in order: each stage with the three tools doing it. */
+const STAGES: StageDef[] = [
   {
-    id: "api",
-    labelKey: "metaSection.diagram.api.label",
-    descKey: "metaSection.diagram.api.desc",
+    label: "metaSection.stage.data",
+    tools: [
+      tool(
+        "graphql",
+        "metaSection.tool.graphql.label",
+        "metaSection.tool.graphql.desc",
+      ),
+      tool(
+        "repos",
+        "metaSection.tool.repos.label",
+        "metaSection.tool.repos.desc",
+      ),
+      tool(
+        "rebuild",
+        "metaSection.tool.rebuild.label",
+        "metaSection.tool.rebuild.desc",
+      ),
+    ],
   },
   {
-    id: "checks",
-    labelKey: "metaSection.diagram.checks.label",
-    descKey: "metaSection.diagram.checks.desc",
+    label: "metaSection.stage.checks",
+    tools: [
+      tool(
+        "tsOnly",
+        "metaSection.tool.tsOnly.label",
+        "metaSection.tool.tsOnly.desc",
+      ),
+      tool("lint", "metaSection.tool.lint.label", "metaSection.tool.lint.desc"),
+      tool(
+        "vitest",
+        "metaSection.tool.vitest.label",
+        "metaSection.tool.vitest.desc",
+      ),
+    ],
   },
   {
-    id: "ssg",
-    labelKey: "metaSection.diagram.ssg.label",
-    descKey: "metaSection.diagram.ssg.desc",
+    label: "metaSection.stage.build",
+    tools: [
+      tool("next", "metaSection.tool.next.label", "metaSection.tool.next.desc"),
+      tool(
+        "mockups",
+        "metaSection.tool.mockups.label",
+        "metaSection.tool.mockups.desc",
+      ),
+      tool(
+        "bundle",
+        "metaSection.tool.bundle.label",
+        "metaSection.tool.bundle.desc",
+      ),
+    ],
   },
   {
-    id: "deploy",
-    labelKey: "metaSection.diagram.deploy.label",
-    descKey: "metaSection.diagram.deploy.desc",
+    label: "metaSection.stage.deploy",
+    tools: [
+      tool(
+        "pages",
+        "metaSection.tool.pages.label",
+        "metaSection.tool.pages.desc",
+      ),
+      tool(
+        "previews",
+        "metaSection.tool.previews.label",
+        "metaSection.tool.previews.desc",
+      ),
+      tool(
+        "comment",
+        "metaSection.tool.comment.label",
+        "metaSection.tool.comment.desc",
+      ),
+    ],
+  },
+  {
+    label: "metaSection.stage.measure",
+    tools: [
+      tool(
+        "lighthouse",
+        "metaSection.tool.lighthouse.label",
+        "metaSection.tool.lighthouse.desc",
+      ),
+      tool(
+        "tracking",
+        "metaSection.tool.tracking.label",
+        "metaSection.tool.tracking.desc",
+      ),
+      tool(
+        "vitals",
+        "metaSection.tool.vitals.label",
+        "metaSection.tool.vitals.desc",
+      ),
+    ],
   },
 ];
 
-/** The repo's own build-and-serve pipeline, drawn with the same mockup
- * shapes, colours and animations as every project preview: the GitHub API
- * feeding checks, pre-rendered to static HTML, and deployed. Frame, label
- * and connector are all placed on one grid by their fixed DOM position (see
- * BuildDiagram.styles' Track), so a connector always lands centered on the
- * box it sits between, rather than centered across the wider row that also
- * includes the label. */
+/** The site's own pipeline as a matrix: stages down, the tools doing each across. */
 export const BuildDiagram = () => {
   const { t } = useCopy();
 
   return (
     <Figure>
       <VisuallyHidden>
-        {NODES.map((n) => (
-          <li key={n.id}>
-            {t(n.labelKey)}: {t(n.descKey)}
+        {STAGES.map((stage) => (
+          <li key={stage.label}>
+            {t(stage.label)}:{" "}
+            {stage.tools
+              .map((item) => `${t(item.label)} — ${t(item.desc)}`)
+              .join(" ")}
           </li>
         ))}
       </VisuallyHidden>
-      <Track aria-hidden="true">
-        {NODES.map((n, i) => (
-          <Fragment key={n.id}>
-            <Frame data-play="always">
-              <Mockup build={(w, h) => buildPipelineIcon(n.id, w, h)} />
-            </Frame>
-            <NodeLabel>{t(n.labelKey)}</NodeLabel>
-            {i < NODES.length - 1 && <Connector />}
+      <Matrix aria-hidden="true">
+        {STAGES.map((stage, i) => (
+          <Fragment key={stage.label}>
+            <Stage data-stage={i}>{t(stage.label)}</Stage>
+            {stage.tools.map((item, j) => (
+              <Cell key={item.id} data-stage={i} data-tool={j}>
+                <Frame>
+                  <MockupSvg viewBox={SCREEN_VIEWBOX} focusable="false">
+                    {SCREENS[item.id]}
+                  </MockupSvg>
+                </Frame>
+                <Caption>{t(item.label)}</Caption>
+              </Cell>
+            ))}
           </Fragment>
         ))}
-      </Track>
+      </Matrix>
     </Figure>
   );
 };
