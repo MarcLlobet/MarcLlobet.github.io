@@ -150,6 +150,10 @@ Adding that step to a project's own deploy workflow (with a token allowed to dis
 
 Every PR's preview home page gets a Lighthouse run (mobile, median of 3; `is-crawlable` skipped, since previews are `noindex` on purpose) once it's deployed, via [`treosh/lighthouse-ci-action`](https://github.com/treosh/lighthouse-ci-action). `scripts/lighthouse/` only writes Lighthouse-style score gauges plus a summary; [`peaceiris/actions-gh-pages`](https://github.com/peaceiris/actions-gh-pages) publishes the gauges to the `lighthouse-gauges` branch and [`marocchino/sticky-pull-request-comment`](https://github.com/marocchino/sticky-pull-request-comment) posts the summary, updated on each push. Thresholds live in `lighthouserc.json` and only warn for now. Field data from real visitors comes from Umami (`data-performance`).
 
+### Bundle size
+
+Every build gets a **Bundle size** check: the gzip size of the home page's first load (its HTML plus the JavaScript and CSS it references), of all JavaScript chunks and of the CSS files. On a pull request it compares them with production — both builds are already in the Pages artifact, so nothing is built twice — and posts them as a PR comment, updated on each push. Growth over 10 % (and over 1 kB) raises a warning on the check, without failing it; the thresholds live in `scripts/bundle-size/measure.ts`.
+
 ## Design
 
 ### Color Palette
