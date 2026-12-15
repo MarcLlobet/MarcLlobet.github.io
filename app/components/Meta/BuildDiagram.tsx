@@ -136,12 +136,12 @@ export const BuildDiagram = () => {
         ))}
       </VisuallyHidden>
       <Matrix aria-hidden="true">
-        {STAGES.map((stage) => (
+        {STAGES.map((stage, i) => (
           <Fragment key={stage.label}>
-            <Stage>{t(stage.label)}</Stage>
+            <Stage data-stage={i}>{t(stage.label)}</Stage>
             {stage.tools.map((item, j) => (
-              <Cell key={item.id} data-tool={j}>
-                <Frame data-play="always">
+              <Cell key={item.id} data-stage={i} data-tool={j}>
+                <Frame>
                   <Mockup
                     build={(w, h) => buildPipelineScreen(item.id, w, h)}
                   />

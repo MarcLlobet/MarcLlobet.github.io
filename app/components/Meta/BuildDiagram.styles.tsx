@@ -1,6 +1,6 @@
 "use client";
 
-import styled, { css } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 import { mono } from "../../styles";
 
 export const Figure = styled.figure`
@@ -234,6 +234,61 @@ const columnsLayout = (n: number) => css`
   ${tools(n)}
 `;
 
+/*
+ * The highlight walks the pipeline: each stage — its dot and label, its
+ * screens' accents and its captions — lights up in turn, then the next,
+ * and after the last it starts over. Each stage is lit for STEP seconds.
+ */
+const STEP = 1.4;
+const glow = (rest: string, lit: string) => keyframes`
+  0%,
+  24%,
+  100% {
+    color: ${rest};
+  }
+
+  4%,
+  18% {
+    color: ${lit};
+  }
+`;
+const stageGlow = glow("var(--color-muted)", "var(--scene-accent)");
+const screenGlow = glow("var(--mk-bar2)", "var(--scene-accent)");
+const captionGlow = glow("var(--color-muted)", "var(--color-text)");
+
+const steps = css`
+  @media (prefers-reduced-motion: no-preference) {
+    & > ${Stage}, & > ${Cell}, & > ${Cell} > ${Caption} {
+      animation: ${stageGlow} ${STAGES * STEP}s ease-in-out infinite backwards;
+    }
+
+    & > ${Stage}::before {
+      background: currentcolor;
+    }
+
+    /* A screen's accent shapes draw in its --c (Mockup), here the cell's color. */
+    & > ${Cell} {
+      --c: currentcolor;
+
+      animation-name: ${screenGlow};
+    }
+
+    & > ${Cell} > ${Caption} {
+      animation-name: ${captionGlow};
+    }
+
+    ${Array.from(
+      { length: STAGES },
+      (_, i) => css`
+        & > [data-stage="${i}"],
+        & > [data-stage="${i}"] > ${Caption} {
+          animation-delay: ${i * STEP}s;
+        }
+      `,
+    )}
+  }
+`;
+
 const fits = ({ width, height }: { width: number; height: number }) =>
   `(min-width: ${rem(width)}) and (min-height: ${rem(height)})`;
 
@@ -250,6 +305,7 @@ export const Matrix = styled.div`
   align-items: center;
   max-inline-size: 100%;
 
+  ${steps}
   ${rowsLayout(0)}
 
   @media (orientation: portrait) {

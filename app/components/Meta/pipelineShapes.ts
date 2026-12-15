@@ -80,18 +80,12 @@ export const buildPipelineScreen = (
     extra: Partial<Extract<Shape, { type: "circle" }>> = {},
   ) =>
     shapes.push({ type: "circle", cx, cy, r: Math.max(0, r), fill, ...extra });
-  const path = (d: string, stroke: Tone, width = sw, draw = false) =>
-    shapes.push({ type: "path", d, stroke, strokeWidth: width, draw });
+  const path = (d: string, stroke: Tone, width = sw) =>
+    shapes.push({ type: "path", d, stroke, strokeWidth: width });
   /** A text line: a rounded bar of the given tone. */
-  const line = (
-    x: number,
-    y: number,
-    w: number,
-    tone: Tone,
-    order?: number,
-  ) => {
+  const line = (x: number, y: number, w: number, tone: Tone) => {
     const lh = clamp(m / 14, 2, 4);
-    rect(x, y - lh / 2, w, lh, tone, { rx: lh / 2, order });
+    rect(x, y - lh / 2, w, lh, tone, { rx: lh / 2 });
   };
   const tick = (x: number, y: number, s: number, tone: Tone) =>
     path(
@@ -182,10 +176,10 @@ export const buildPipelineScreen = (
       const lx = page.x + bw * 1.8;
       const lw = page.w - bw * 3.6;
       const ys = rows({ ...page, y: top, h: bottom - top }, 4);
-      line(lx, ys[0], lw * 0.5, "ink", 0);
-      line(lx + lw * 0.15, ys[1], lw * 0.7, "acc", 0.25);
-      line(lx + lw * 0.15, ys[2], lw * 0.55, "bar", 0.5);
-      line(lx + lw * 0.15, ys[3], lw * 0.4, "bar", 0.75);
+      line(lx, ys[0], lw * 0.5, "ink");
+      line(lx + lw * 0.15, ys[1], lw * 0.7, "acc");
+      line(lx + lw * 0.15, ys[2], lw * 0.55, "bar");
+      line(lx + lw * 0.15, ys[3], lw * 0.4, "bar");
       break;
     }
     case "repos": {
@@ -196,14 +190,13 @@ export const buildPipelineScreen = (
         const x = page.x + (i % 2) * (w + gap);
         const y = page.y + Math.floor(i / 2) * (h + gap);
         outline(x, y, w, h);
-        line(x + p * 0.5, y + h * 0.4, w * 0.5, "ink", i / 4);
-        line(x + p * 0.5, y + h * 0.7, w * 0.35, "bar", i / 4);
+        line(x + p * 0.5, y + h * 0.4, w * 0.5, "ink");
+        line(x + p * 0.5, y + h * 0.7, w * 0.35, "bar");
         dot(
           x + w - p * 0.6,
           y + h * 0.4,
           clamp(m / 30, 1.5, 3),
           i === 1 ? "acc" : "bar2",
-          i === 1 ? { loop: "pulse" } : {},
         );
       }
       break;
@@ -223,7 +216,7 @@ export const buildPipelineScreen = (
       const back = (side: 1 | -1) =>
         `${ex - tx * a + side * ty * a * 0.6} ${ey - ty * a - side * tx * a * 0.6}`;
       path(`M${back(1)} L${ex} ${ey} L${back(-1)}`, "acc", sw * 1.2);
-      dot(cx, cy, r * 0.2, "bar2", { loop: "pulse" });
+      dot(cx, cy, r * 0.2, "bar2");
       break;
     }
 
@@ -239,7 +232,6 @@ export const buildPipelineScreen = (
           y,
           body.w * (fail ? 0.4 : 0.55 - i * 0.05),
           fail ? "bar2" : "bar",
-          i / 4,
         );
         if (fail) cross(body.x + body.w - s, y, s, "acc");
       });
@@ -256,7 +248,6 @@ export const buildPipelineScreen = (
           y,
           body.w * width[i],
           i === 1 ? "ink" : "bar",
-          i / 4,
         ),
       );
       const x0 = body.x + body.w * 0.12;
@@ -276,7 +267,7 @@ export const buildPipelineScreen = (
       const ys = rows({ ...body, h: body.h * 0.78 }, 3);
       ys.forEach((y, i) => {
         tick(body.x, y, s, "acc");
-        line(body.x + s * 1.8, y, body.w * (0.6 - i * 0.1), "bar", i / 3);
+        line(body.x + s * 1.8, y, body.w * (0.6 - i * 0.1), "bar");
       });
       rect(body.x, body.y + body.h * 0.9, body.w, clamp(m / 24, 2, 3), "acc", {
         rx: 1,
@@ -298,7 +289,6 @@ export const buildPipelineScreen = (
         path(`M${tx} ${y} L${sx} ${y}`, "bar2");
         rect(sx, y - sheetH / 2, sheetW, sheetH, i === 0 ? "acc" : "bar2", {
           rx: rx * 0.6,
-          order: i / 3,
           opacity: i === 0 ? 1 : 0.8,
         });
         line(sx + sheetW * 0.15, y, sheetW * 0.5, "surf");
@@ -339,14 +329,13 @@ export const buildPipelineScreen = (
       /* A bundle treemap: one big chunk, the rest split smaller and smaller. */
       const g = Math.max(1, p * 0.25);
       const w1 = page.w * 0.55;
-      rect(page.x, page.y, w1 - g, page.h, "bar", { rx: rx * 0.6, order: 0 });
+      rect(page.x, page.y, w1 - g, page.h, "bar", { rx: rx * 0.6 });
       const rx2 = page.x + w1;
       const w2 = page.w - w1;
       const h1 = page.h * 0.55;
-      rect(rx2, page.y, w2, h1 - g, "acc", { rx: rx * 0.6, order: 0.3 });
+      rect(rx2, page.y, w2, h1 - g, "acc", { rx: rx * 0.6 });
       rect(rx2, page.y + h1, w2 * 0.6 - g, page.h - h1, "bar2", {
         rx: rx * 0.6,
-        order: 0.6,
       });
       rect(
         rx2 + w2 * 0.6,
@@ -354,7 +343,7 @@ export const buildPipelineScreen = (
         w2 * 0.4,
         (page.h - h1) / 2 - g / 2,
         "bar2",
-        { rx: rx * 0.4, order: 0.8, opacity: 0.7 },
+        { rx: rx * 0.4, opacity: 0.7 },
       );
       rect(
         rx2 + w2 * 0.6,
@@ -362,7 +351,7 @@ export const buildPipelineScreen = (
         w2 * 0.4,
         (page.h - h1) / 2 - g / 2,
         "bar2",
-        { rx: rx * 0.4, order: 0.9, opacity: 0.5 },
+        { rx: rx * 0.4, opacity: 0.5 },
       );
       break;
     }
@@ -370,16 +359,16 @@ export const buildPipelineScreen = (
     /* Deploy */
     case "pages": {
       const body = browser();
-      line(body.x, body.y + body.h * 0.15, body.w * 0.6, "ink", 0);
-      line(body.x, body.y + body.h * 0.45, body.w * 0.8, "bar", 0.3);
-      line(body.x, body.y + body.h * 0.65, body.w * 0.5, "bar", 0.5);
+      line(body.x, body.y + body.h * 0.15, body.w * 0.6, "ink");
+      line(body.x, body.y + body.h * 0.45, body.w * 0.8, "bar");
+      line(body.x, body.y + body.h * 0.65, body.w * 0.5, "bar");
       rect(
         body.x,
         body.y + body.h * 0.8,
         body.w * 0.3,
         clamp(body.h / 5, 3, 7),
         "acc",
-        { rx: rx, order: 0.8 },
+        { rx: rx },
       );
       break;
     }
@@ -455,19 +444,14 @@ export const buildPipelineScreen = (
           bw,
           h,
           hot ? "acc" : "bar2",
-          { rx: bw * 0.2, order: i / n, loop: hot ? undefined : "wave" },
+          { rx: bw * 0.2 },
         );
       }
       break;
     }
     case "vitals": {
       const ty = page.y + page.h * 0.35;
-      path(
-        `M${page.x} ${ty} L${page.x + page.w} ${ty}`,
-        "bar2",
-        sw * 0.7,
-        true,
-      );
+      path(`M${page.x} ${ty} L${page.x + page.w} ${ty}`, "bar2", sw * 0.7);
       const pts = [0.8, 0.6, 0.7, 0.45, 0.55, 0.4, 0.5];
       const step = page.w / (pts.length - 1);
       const d = pts
@@ -482,7 +466,6 @@ export const buildPipelineScreen = (
         page.y + page.h * pts[pts.length - 1],
         clamp(m / 18, 2, 3.5),
         "acc",
-        { loop: "pulse" },
       );
       break;
     }
