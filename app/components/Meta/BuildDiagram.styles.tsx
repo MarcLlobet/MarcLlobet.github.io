@@ -8,8 +8,14 @@ export const Figure = styled.figure`
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
+  inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 0;
+
+  @media (orientation: portrait) {
+    align-items: flex-start;
+  }
 `;
 
 /* The diagram's real, accessible content; the Matrix itself is aria-hidden. */
@@ -32,22 +38,21 @@ export const VisuallyHidden = styled.ol`
  */
 export const Matrix = styled.div`
   --gap: 0.625rem;
-  --frame-w: min(
-    calc(clamp(2.75rem, calc((100svh - 17rem) / 5), 5.5rem) * 4 / 3),
-    calc((50vw - 10rem) / 3)
-  );
+  --frame-max: calc(clamp(2.75rem, calc((100svh - 17rem) / 5), 5.5rem) * 4 / 3);
   display: grid;
-  grid-template-columns: auto repeat(3, var(--frame-w));
+  grid-template-columns: auto repeat(3, minmax(0, var(--frame-max)));
   grid-template-rows: repeat(5, auto);
   gap: var(--gap);
   align-items: center;
+  inline-size: min(100%, calc(3 * var(--frame-max) + 3 * var(--gap) + 6rem));
 
   @media (orientation: portrait) {
     --gap: 0.375rem;
-    --frame-w: min(calc((100vw - 2rem - 4 * var(--gap)) / 5), 6rem);
-    grid-template-columns: repeat(5, var(--frame-w));
+    --frame-max: 6rem;
+    grid-template-columns: repeat(5, minmax(0, var(--frame-max)));
     grid-template-rows: auto repeat(3, auto);
     row-gap: 0.5rem;
+    inline-size: min(100%, calc(5 * var(--frame-max) + 4 * var(--gap)));
   }
 `;
 
@@ -133,7 +138,7 @@ export const Cell = styled.div<{ $stage: number; $tool: number }>`
 /* The same bordered window a project's own mockup sits in. */
 export const Frame = styled.div`
   position: relative;
-  inline-size: var(--frame-w);
+  inline-size: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 0.375rem;

@@ -142,7 +142,7 @@ export const BuildDiagram = () => {
               {t(stage.label)}
             </Stage>
             {stage.tools.map((item, j) => (
-              <Cell key={item.id} $stage={i} $tool={j} title={t(item.desc)}>
+              <Cell key={item.id} $stage={i} $tool={j}>
                 <Frame data-play="always">
                   <Mockup
                     build={(w, h) => buildPipelineScreen(item.id, w, h)}
