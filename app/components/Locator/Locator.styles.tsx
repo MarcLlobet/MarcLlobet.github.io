@@ -4,11 +4,9 @@ import styled from "styled-components";
 import { mono } from "../../styles";
 
 /*
- * The one "you are here" on the home page, always in the same corner. Its
- * start holds the impossible triangle once it has flown down from the hero
- * (ScrollScene reads this box to aim it), then the section in view, and the
- * project counter while the projects are on screen. Pressed, it opens the
- * whole page as an index above itself.
+ * The one "you are here" on the home page, always in the same corner: the
+ * section in view, and the project counter while the projects are on
+ * screen. Pressed, it opens the whole page as an index above itself.
  */
 export const Root = styled.nav`
   ${mono}
@@ -29,8 +27,7 @@ export const Toggle = styled.button`
   gap: 0.75rem;
   min-block-size: 3rem;
   padding-block: 0.5rem;
-  /* Widens to hold the triangle as it flies in (--dock, set by ScrollScene) */
-  padding-inline: calc(0.875rem + var(--dock, 0) * 3.125rem) 0.875rem;
+  padding-inline: 0.875rem;
   background: var(--color-bg);
   border: 1px solid var(--color-line);
   color: var(--color-text);

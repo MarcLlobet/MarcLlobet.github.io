@@ -21,7 +21,6 @@ import {
   SCENE_SLOT_END,
   PROJECTS,
   SITE_FOOTER,
-  SCENE_HUD,
   LOCATOR_DIGITS,
 } from "./scene-ids";
 
@@ -29,6 +28,8 @@ const INTRO_DELAY = 0.35;
 const INTRO_STAGGER = 0.18;
 const INTRO_DURATION = 1.5;
 const INTRO_END = INTRO_DELAY + 2 * INTRO_STAGGER + INTRO_DURATION;
+/** How far the camera swings away (radians) once the trick is revealed. */
+const ORBIT = 1.25;
 
 const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 const easeInOut = (x: number) =>
@@ -46,8 +47,6 @@ const mix = (a: Rgb, b: Rgb, k: number): Rgb => [
   lerp(a[1], b[1], k),
   lerp(a[2], b[2], k),
 ];
-const WHITE: Rgb = [1, 1, 1];
-const INK = hex("#0E0E0C");
 
 /** Face order: ±x side, ±y top, ±z front (opposite faces share a colour). */
 const faces = (top: Rgb, side: Rgb, front: Rgb): FaceColours => [
@@ -58,21 +57,6 @@ const faces = (top: Rgb, side: Rgb, front: Rgb): FaceColours => [
   front,
   front,
 ];
-/**
- * Accents are CSS values like var(--accent-2); read the token's colour for the
- * current theme, so the triangle follows light and dark mode.
- */
-const resolveColour = (value: string | undefined) => {
-  const token = value?.match(/--[\w-]+/)?.[0];
-  const colour = token
-    ? getComputedStyle(document.documentElement).getPropertyValue(token).trim()
-    : value;
-  return colour?.startsWith("#") ? colour : "#888888";
-};
-const fromAccent = (accent: string | undefined): FaceColours => {
-  const c = hex(resolveColour(accent));
-  return faces(mix(c, WHITE, 0.35), c, mix(c, INK, 0.55));
-};
 const MONO_DARK = faces(hex("#EDECE6"), hex("#8A8880"), hex("#2E2E2B"));
 const MONO_LIGHT = faces(hex("#9A948A"), hex("#3F3B36"), hex("#1C1B19"));
 
@@ -90,9 +74,9 @@ const anchorOf = (element: Element | null): Anchor | null => {
 
 /**
  * Directs the page while it scrolls: reveals each project (--p, --q), sets the
- * accent of the project in view, runs the locator's counter, and flies the
- * impossible triangle (WebGL) from the hero to the locator, through every project and to
- * the footer.
+ * accent of the project in view, runs the locator's counter, and draws the
+ * impossible triangle (WebGL): scrolling out of the hero reveals its trick,
+ * and it closes again in the footer.
  */
 export const ScrollScene = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -118,8 +102,8 @@ export const ScrollScene = () => {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("resize", renderer.resize);
 
-    const tumbleAxis = axis(1, 0.35);
-    const wobbleAxis = axis(0.3, 1);
+    /* Mostly a swing around the screen's vertical, with a little lean */
+    const orbitAxis = axis(0.25, 1);
     const finaleAxis = axis(1, -0.6);
     const starts = BEAMS.map((beam) => beamStart(beam.home, beam.from));
 
@@ -128,11 +112,10 @@ export const ScrollScene = () => {
     let tiltX = 0;
     let tiltY = 0;
     let pulse = 0;
-    let lastLock = -1;
     let lastActive = -2;
     let introPulsed = false;
     let frame = 0;
-    let lastDock = "";
+    let lastCovered = -1;
 
     const tick = (now: number) => {
       const t = (now - t0) / 1000;
@@ -140,18 +123,13 @@ export const ScrollScene = () => {
       const vw = window.innerWidth;
 
       /* Intro: the three beams fly in and lock */
-      const beams = BEAMS.map((beam, i) => {
-        const k = reduced
+      const intro = BEAMS.map((_, i) =>
+        reduced
           ? 1
           : easeOutExpo(
               clamp((t - INTRO_DELAY - i * INTRO_STAGGER) / INTRO_DURATION),
-            );
-        const position = beam.home.map((v, j) =>
-          lerp(starts[i][j], v, k),
-        ) as Vec3;
-        const spin = beam.spin.map((angle) => angle * (1 - k)) as Vec3;
-        return beamMatrix(position, spin);
-      });
+            ),
+      );
       const assembled = reduced || t > INTRO_END;
       if (assembled && !introPulsed) {
         introPulsed = true;
@@ -189,8 +167,6 @@ export const ScrollScene = () => {
         ?.getBoundingClientRect();
       const inProjects =
         !!projects && projects.top < vh / 2 && projects.bottom > vh / 2;
-      /* The locator (rendered by the page): the triangle docks in it */
-      const hud = document.getElementById(SCENE_HUD);
       const active = inProjects
         ? Math.max(0, frac < 0.5 ? index : index + 1)
         : -1;
@@ -209,66 +185,59 @@ export const ScrollScene = () => {
         }
       }
 
-      /* Where the triangle is: hero → counter → footer */
+      /* Where the triangle is: the hero, then the footer */
       const heroAnchor = anchorOf(document.getElementById(SCENE_SLOT_HERO));
       const endAnchor = anchorOf(document.getElementById(SCENE_SLOT_END));
-      const hudRect = hud?.getBoundingClientRect();
-      const rtl = hud ? getComputedStyle(hud).direction === "rtl" : false;
-      const hudAnchor: Anchor | null = hudRect
-        ? {
-            x: rtl ? hudRect.right - 32 : hudRect.left + 32,
-            y: hudRect.top + hudRect.height / 2,
-            size: 40,
-          }
-        : null;
       if (!heroAnchor) {
         frame = requestAnimationFrame(tick);
         return;
       }
 
+      /*
+       * The trick, revealed by scrolling: while Projects slides up over the
+       * (pinned) hero, the camera swings away from the one angle where the
+       * beams look joined and they drift apart. Scrolling back closes it.
+       */
       const projectsTop = document.getElementById(PROJECTS)?.offsetTop ?? vh;
-      const s =
-        reduced || !hudAnchor
-          ? 0
-          : easeInOut(
-              clamp(window.scrollY / Math.max(1, projectsTop - vh * 0.35)),
-            );
+      const h = reduced
+        ? 0
+        : easeInOut(clamp(window.scrollY / Math.max(1, projectsTop * 0.75)));
       const footerTop =
         document.getElementById(SITE_FOOTER)?.getBoundingClientRect().top ??
         Infinity;
+      /* In the footer it comes back, closing again as it lands */
       const f =
         reduced || !endAnchor
           ? 0
           : easeInOut(clamp((vh - footerTop) / (vh * 0.85)));
+      const apart = h * (1 - f);
 
-      /* The locator opens a slot for the triangle while it's docked there */
-      const dock = (s * (1 - f)).toFixed(2);
-      if (hud && dock !== lastDock) {
-        lastDock = dock;
-        hud.style.setProperty("--dock", dock);
-      }
-
-      const to = hudAnchor ?? heroAnchor;
-      let x = lerp(heroAnchor.x, to.x, s);
-      let y = lerp(heroAnchor.y, to.y, s);
-      let size = lerp(heroAnchor.size, to.size, s);
-      if (endAnchor) {
+      let x = heroAnchor.x;
+      let y = heroAnchor.y;
+      /* Seen from the side its beams reach further: it shrinks to stay in its slot */
+      let size = heroAnchor.size * lerp(1, 0.68, h);
+      if (endAnchor && f > 0) {
+        /* From just above the screen, not from wherever the hero went */
+        y = Math.max(y, -size);
         x = lerp(x, endAnchor.x, f);
         y = lerp(y, endAnchor.y, f);
         size = lerp(size, endAnchor.size, f);
       }
 
-      /* Between projects it comes apart; on each one it locks back */
-      const travelling = s >= 1 && f <= 0 && index >= 0;
-      const wobble =
-        travelling && !reduced ? Math.sin(Math.PI * frac) * 0.9 : 0;
-      const lock = travelling ? (frac < 0.5 ? index : index + 1) : -1;
-      if (travelling && lock !== lastLock && (frac < 0.04 || frac > 0.96)) {
-        lastLock = lock;
-        pulse = 1;
-      }
+      const beams = BEAMS.map((beam, i) => {
+        const k = intro[i];
+        /* Apart: a third of the way back towards where it flew in from */
+        const away = lerp(1, 0.9, apart);
+        const position = beam.home.map((v, j) =>
+          lerp(starts[i][j], v, k * away),
+        ) as Vec3;
+        const spin = beam.spin.map(
+          (angle) => angle * (1 - k) + angle * 0.18 * apart,
+        ) as Vec3;
+        return beamMatrix(position, spin);
+      });
 
-      /* In the hero, the pointer tilts it and reveals the trick */
+      /* In the hero, the pointer tilts it too, until the scroll takes over */
       let targetX = 0;
       let targetY = 0;
       if (!reduced && assembled) {
@@ -281,28 +250,20 @@ export const ScrollScene = () => {
           targetY = (pointer.y / vh - 0.5) * 0.7;
         }
       }
-      tiltX += (targetX * (1 - s) - tiltX) * 0.08;
-      tiltY += (targetY * (1 - s) - tiltY) * 0.08;
+      tiltX += (targetX * (1 - h) - tiltX) * 0.08;
+      tiltY += (targetY * (1 - h) - tiltY) * 0.08;
 
       const rotation = [
         quat(finaleAxis, f * Math.PI * 2),
-        quat(tumbleAxis, s * Math.PI * 2),
-        quat(wobbleAxis, wobble),
+        quat(orbitAxis, apart * ORBIT),
         quat(UP, tiltX),
         quat(RIGHT, tiltY),
       ].reduce(multiply);
 
-      /* Colour: monochrome in the hero and footer, the project's accent between */
-      let target = html.classList.contains("light-theme")
+      /* Colour: the page's own ink, light or dark */
+      const target = html.classList.contains("light-theme")
         ? MONO_LIGHT
         : MONO_DARK;
-      if (travelling && cases[index]) {
-        const from = fromAccent(cases[index].dataset.accent);
-        const next = cases[Math.min(index + 1, cases.length - 1)];
-        const into = fromAccent(next.dataset.accent);
-        const k = frac * frac * (3 - 2 * frac);
-        target = from.map((c, i) => mix(c, into[i], k)) as FaceColours;
-      }
       colours = colours.map((c, i) => mix(c, target[i], 0.08)) as FaceColours;
 
       pulse *= 0.9;
@@ -312,6 +273,18 @@ export const ScrollScene = () => {
         beams,
         colours,
       );
+      /*
+       * The canvas sits over the whole page, so the hero's triangle would
+       * float over Projects as it slides up: clip it to above Projects' top
+       * edge instead, so Projects covers it like it covers the rest of the
+       * hero. In the footer it's drawn over the footer itself, unclipped.
+       */
+      const covered =
+        f > 0 || !projects ? 0 : Math.round(clamp(vh - projects.top, 0, vh));
+      if (covered !== lastCovered) {
+        lastCovered = covered;
+        canvas.style.clipPath = covered ? `inset(0 0 ${covered}px 0)` : "";
+      }
       canvas.setAttribute("data-ready", "");
 
       frame = requestAnimationFrame(tick);

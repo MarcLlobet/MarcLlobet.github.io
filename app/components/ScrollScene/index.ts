@@ -6,5 +6,5 @@ export {
   ARCHIVE,
   META,
   SITE_FOOTER,
-  SCENE_HUD,
+  LOCATOR,
 } from "./scene-ids";

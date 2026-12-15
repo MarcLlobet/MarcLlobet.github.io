@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCopy } from "../../utils/copy";
 import { useActiveSection } from "../../utils/useActiveSection";
-import { LOCATOR_DIGITS, PROJECTS, SCENE_HUD } from "../ScrollScene/scene-ids";
+import { LOCATOR_DIGITS, PROJECTS, LOCATOR } from "../ScrollScene/scene-ids";
 import {
   Count,
   Counter,
@@ -35,8 +35,8 @@ const current = (yes: boolean) => (yes ? "true" : undefined);
  * Where you are on the home page, and the way to anywhere else on it: the
  * section in view (and which project, while they're on screen), opening
  * into an index of every section and project. Rendered with the page, so it
- * works before (and without) the scene; ScrollScene finds it by id to dock
- * the triangle in it and roll its counter.
+ * works before (and without) the scene; ScrollScene finds its counter by id
+ * to roll it.
  */
 export const Locator = ({ sections, projects }: LocatorProps) => {
   const { t } = useCopy();
@@ -74,7 +74,7 @@ export const Locator = ({ sections, projects }: LocatorProps) => {
     <Root ref={rootRef} aria-label={t("locator.label")}>
       <Toggle
         ref={buttonRef}
-        id={SCENE_HUD}
+        id={LOCATOR}
         type="button"
         aria-expanded={open}
         aria-controls={PANEL_ID}
