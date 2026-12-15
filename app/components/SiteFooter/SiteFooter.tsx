@@ -19,7 +19,8 @@ const Footer = styled.footer`
   justify-content: space-between;
   gap: var(--space-xl);
   min-block-size: calc(100svh - var(--nav-block-size));
-  padding-block: var(--space-section) clamp(1rem, 4svh, 2rem);
+  /* The end clears the locator in the corner below */
+  padding-block: var(--space-section) calc(4rem + 2svh);
   scroll-margin-block-start: var(--nav-block-size);
 `;
 

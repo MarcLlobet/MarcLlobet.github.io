@@ -366,7 +366,7 @@ export default function DesignPage() {
       </Section>
 
       {/* The scene draws the triangle over the page, into the slot above */}
-      <ScrollScene total={0} />
+      <ScrollScene />
     </>
   );
 }

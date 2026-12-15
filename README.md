@@ -69,7 +69,7 @@ flowchart TD
     subgraph shared["Shared client systems"]
         copy["Copy<br/>copy.json → useCopy() / t()<br/>registerCopy() merges lazy chunks"]
         theme["Theme<br/>toggleTheme()<br/>View Transitions circular reveal"]
-        scene["ScrollScene<br/>one rAF loop:<br/>reveal · accent colour · counter · WebGL triangle"]
+        scene["ScrollScene<br/>one rAF loop:<br/>reveal · accent colour · locator counter · WebGL triangle"]
     end
 
     nav --> theme
@@ -115,7 +115,9 @@ GitHub is the single source of truth, read **at build time**: `app/page.tsx` is 
 
 ### Motion
 
-`ScrollScene` directs the page from one animation frame loop: it reveals each project (`--p`, `--q`), sets the accent of the project in view, runs the counter and flies the impossible triangle (three real beams drawn with WebGL and a depth buffer, seen from the one angle where they look closed; no 3D library) from the hero to the counter and to the footer. Everything stays still with `prefers-reduced-motion`.
+`ScrollScene` directs the page from one animation frame loop: it reveals each project (`--p`, `--q`), sets the accent of the project in view, runs the locator's counter and flies the impossible triangle (three real beams drawn with WebGL and a depth buffer, seen from the one angle where they look closed; no 3D library) from the hero to the locator and to the footer. Everything stays still with `prefers-reduced-motion`.
+
+The `Locator` in the bottom corner is the home page's only "you are here": the section in view, the project counter while the projects are on screen, and the triangle docked beside them. Pressed, it opens an index of every section and project. The header keeps only the name, the theme toggle and the design page. ↑/↓ and Enter step through the same screens from the keyboard; the wheel and trackpad scroll freely.
 
 Set `GH_API_TOKEN` (a token that can read public repos) and optionally `GH_API_USERNAME` in `.env.local`, as in `.env.example`. With the token set, `pnpm snapshot:fixtures` refreshes the fixture from GitHub, so the build without a token shows the current projects, pins and descriptions. Without a token the build uses `app/data/fixtures/portfolio.json` and says so; the deploy sets `PORTFOLIO_REQUIRE_LIVE_DATA=true`, so it fails rather than publish fixtures.
 

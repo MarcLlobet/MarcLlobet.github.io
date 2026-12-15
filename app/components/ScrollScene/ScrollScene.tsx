@@ -15,13 +15,14 @@ import {
   type Vec3,
 } from "./triangle";
 import { createRenderer, type FaceColours, type Rgb } from "./renderer";
-import { Canvas, Count, Digits, Hud } from "./ScrollScene.styles";
+import { Canvas } from "./ScrollScene.styles";
 import {
   SCENE_SLOT_HERO,
   SCENE_SLOT_END,
   PROJECTS,
   SITE_FOOTER,
   SCENE_HUD,
+  LOCATOR_DIGITS,
 } from "./scene-ids";
 
 const INTRO_DELAY = 0.35;
@@ -33,7 +34,6 @@ const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 const easeInOut = (x: number) =>
   x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
-const pad = (n: number) => String(n).padStart(2, "0");
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /* Colours: three visible faces (top, side, front) plus the hidden ones */
@@ -88,21 +88,14 @@ const anchorOf = (element: Element | null): Anchor | null => {
   };
 };
 
-export type ScrollSceneProps = {
-  /** Number of featured projects, for the counter. */
-  total: number;
-};
-
 /**
  * Directs the page while it scrolls: reveals each project (--p, --q), sets the
- * accent of the project in view, runs the counter, and flies the impossible
- * triangle (WebGL) from the hero to the counter, through every project and to
+ * accent of the project in view, runs the locator's counter, and flies the
+ * impossible triangle (WebGL) from the hero to the locator, through every project and to
  * the footer.
  */
-export const ScrollScene = ({ total }: ScrollSceneProps) => {
+export const ScrollScene = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const hudRef = useRef<HTMLDivElement>(null);
-  const digitsRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -139,6 +132,7 @@ export const ScrollScene = ({ total }: ScrollSceneProps) => {
     let lastActive = -2;
     let introPulsed = false;
     let frame = 0;
+    let lastDock = "";
 
     const tick = (now: number) => {
       const t = (now - t0) / 1000;
@@ -171,7 +165,7 @@ export const ScrollScene = ({ total }: ScrollSceneProps) => {
           element.querySelector("[data-frame]") ?? element
         ).getBoundingClientRect();
         if (!reduced) {
-          const p = clamp((vh - rect.top) / (vh * 0.7));
+          const p = clamp((vh - rect.top) / (vh * 0.55));
           const q = clamp((vh - rect.top) / (vh / 2 + rect.height / 2));
           element.style.setProperty("--p", p.toFixed(3));
           element.style.setProperty("--q", q.toFixed(3));
@@ -195,8 +189,8 @@ export const ScrollScene = ({ total }: ScrollSceneProps) => {
         ?.getBoundingClientRect();
       const inProjects =
         !!projects && projects.top < vh / 2 && projects.bottom > vh / 2;
-      const hud = hudRef.current;
-      hud?.toggleAttribute("data-on", inProjects);
+      /* The locator (rendered by the page): the triangle docks in it */
+      const hud = document.getElementById(SCENE_HUD);
       const active = inProjects
         ? Math.max(0, frac < 0.5 ? index : index + 1)
         : -1;
@@ -207,10 +201,9 @@ export const ScrollScene = ({ total }: ScrollSceneProps) => {
             "--scene-accent",
             cases[active].dataset.accent ?? "",
           );
-          digitsRef.current?.style.setProperty(
-            "transform",
-            `translateY(${-active * 1.3}em)`,
-          );
+          document
+            .getElementById(LOCATOR_DIGITS)
+            ?.style.setProperty("transform", `translateY(${-active * 1.3}em)`);
         } else {
           html.style.removeProperty("--scene-accent");
         }
@@ -247,6 +240,13 @@ export const ScrollScene = ({ total }: ScrollSceneProps) => {
         reduced || !endAnchor
           ? 0
           : easeInOut(clamp((vh - footerTop) / (vh * 0.85)));
+
+      /* The locator opens a slot for the triangle while it's docked there */
+      const dock = (s * (1 - f)).toFixed(2);
+      if (hud && dock !== lastDock) {
+        lastDock = dock;
+        hud.style.setProperty("--dock", dock);
+      }
 
       const to = hudAnchor ?? heroAnchor;
       let x = lerp(heroAnchor.x, to.x, s);
@@ -330,18 +330,6 @@ export const ScrollScene = ({ total }: ScrollSceneProps) => {
   return (
     <>
       <Canvas ref={canvasRef} aria-hidden="true" />
-      {total > 0 && (
-        <Hud ref={hudRef} id={SCENE_HUD} aria-hidden="true">
-          <Count>
-            <Digits ref={digitsRef}>
-              {Array.from({ length: total }, (_, i) => (
-                <span key={i}>{pad(i + 1)}</span>
-              ))}
-            </Digits>
-          </Count>
-          <span>/ {pad(total)}</span>
-        </Hud>
-      )}
     </>
   );
 };

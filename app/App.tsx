@@ -18,7 +18,13 @@ import {
 import { SiteFooter } from "./components/SiteFooter";
 import { Key } from "./components/KeyHint";
 import { mockupFor, type MockupKind } from "./mockups";
-import { accentFor, selectProjects, splitDescription } from "./utils/projects";
+import {
+  accentFor,
+  displayName,
+  selectProjects,
+  splitDescription,
+} from "./utils/projects";
+import { Locator } from "./components/Locator";
 import { getAllLanguages } from "./utils/getAllLanguages";
 import { useSectionHash } from "./utils/useSectionHash";
 import { useTrackViews } from "./utils/useTrackViews";
@@ -65,6 +71,14 @@ const ScrollScene = dynamic(
 );
 
 const NO_PINS: string[] = [];
+
+const SECTION_LABEL = {
+  [HERO]: "nav.hero",
+  [PROJECTS]: "nav.projects",
+  [ARCHIVE]: "nav.archive",
+  [META]: "nav.meta",
+  [SITE_FOOTER]: "nav.contact",
+} as const satisfies Record<SectionId, string>;
 
 type Item = { repository: Repository; accent: string; kind: MockupKind };
 
@@ -233,7 +247,15 @@ export const App = ({
         slotId={SCENE_SLOT_END}
         githubUrl={GITHUB_URL}
       />
-      <ScrollScene total={total} />
+      <Locator
+        sections={sectionIds.map((id) => ({ id, label: t(SECTION_LABEL[id]) }))}
+        projects={featured.map(({ repository, accent }) => ({
+          id: repository.name,
+          name: displayName(repository.name),
+          accent,
+        }))}
+      />
+      <ScrollScene />
     </div>
   );
 };

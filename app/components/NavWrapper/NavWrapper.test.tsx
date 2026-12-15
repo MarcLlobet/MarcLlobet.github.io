@@ -27,13 +27,6 @@ class FakeIntersectionObserver {
   }
 }
 
-const makeSection = (id: string) => {
-  const el = document.createElement("div");
-  el.id = id;
-  document.body.appendChild(el);
-  return el;
-};
-
 describe("NavWrapper", () => {
   beforeEach(() => {
     FakeIntersectionObserver.instances = [];
@@ -52,29 +45,9 @@ describe("NavWrapper", () => {
     expect(screen.getByText("Theme")).toBeInTheDocument();
   });
 
-  it("links to the home page's sections, Archive excluded without one", () => {
+  it("leaves the page's own sections to the Locator", () => {
     render(<NavWrapper />);
-    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute(
-      "href",
-      "/#projects",
-    );
-    expect(screen.getByRole("link", { name: "Meta" })).toHaveAttribute(
-      "href",
-      "/#meta",
-    );
-    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute(
-      "href",
-      "/#site-footer",
-    );
-    expect(screen.queryByRole("link", { name: "Archive" })).toBeNull();
-  });
-
-  it("links to Archive when the home page has one", () => {
-    render(<NavWrapper hasArchive />);
-    expect(screen.getByRole("link", { name: "Archive" })).toHaveAttribute(
-      "href",
-      "/#archive",
-    );
+    expect(screen.queryByRole("link", { name: "Projects" })).toBeNull();
   });
 
   it("links to the design page", () => {
@@ -83,25 +56,6 @@ describe("NavWrapper", () => {
       "href",
       "/design",
     );
-  });
-
-  it("highlights whichever section is scrolled into view", async () => {
-    makeSection("projects");
-    makeSection("site-footer");
-    render(<NavWrapper />);
-    const observer = FakeIntersectionObserver.instances[0];
-
-    const projectsLink = screen.getByRole("link", { name: "Projects" });
-    const contactLink = screen.getByRole("link", { name: "Contact" });
-    expect(projectsLink).not.toHaveAttribute("aria-current");
-
-    observer.trigger([
-      { target: document.getElementById("projects")!, isIntersecting: true },
-    ]);
-    await waitFor(() =>
-      expect(projectsLink).toHaveAttribute("aria-current", "true"),
-    );
-    expect(contactLink).not.toHaveAttribute("aria-current");
   });
 
   it("toggles theme on click, announces it, and remembers the choice", async () => {

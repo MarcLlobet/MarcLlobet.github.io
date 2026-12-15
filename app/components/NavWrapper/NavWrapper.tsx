@@ -2,30 +2,10 @@
 
 import type { MouseEvent } from "react";
 import Link from "next/link";
-import {
-  CenterNav,
-  RightNav,
-  Button,
-  Label,
-  ThemeIcon,
-  ThemeText,
-} from "./NavWrapper.styles";
+import { RightNav, Button, ThemeIcon, ThemeText } from "./NavWrapper.styles";
 import { setTransitionOrigin } from "../../utils/pageTransition";
 import { toggleTheme, useIsLightTheme } from "../../utils/theme";
 import { useCopy } from "../../utils/copy";
-import { useActiveSection } from "../../utils/useActiveSection";
-import {
-  HERO,
-  PROJECTS,
-  ARCHIVE,
-  META,
-  SITE_FOOTER,
-} from "../ScrollScene/scene-ids";
-
-export type NavWrapperProps = {
-  /** Show the Archive link (only when the home page has an archive). */
-  hasArchive?: boolean;
-};
 
 const isModifiedClick = (event: MouseEvent) =>
   event.button !== 0 ||
@@ -39,9 +19,6 @@ const recordOrigin = (event: MouseEvent<HTMLAnchorElement>) => {
   if (isModifiedClick(event)) return; // a new tab doesn't need a transition
   setTransitionOrigin(event.currentTarget);
 };
-
-const isCurrent = (active: string | null, id: string) =>
-  active === id ? "true" : undefined;
 
 /* Sun (light theme active) or moon (dark) — Feather Icons' own paths, the
  * same thin-stroke drawn-not-iconfont style as the rest of the site. */
@@ -76,65 +53,16 @@ const ThemeGlyph = ({ isLight }: { isLight: boolean }) => (
 /**
  * Lives in the root layout, so it's never remounted between pages — every
  * link here is a real, basePath-aware next/link; PageReveal (also in the
- * layout) plays the actual page-to-page transition. The centre group jumps
- * to the home page's own sections (and highlights whichever one is in view,
- * on whatever page that happens to be true); the right group leaves it.
+ * layout) plays the actual page-to-page transition. Only what leaves the
+ * page or changes it: the theme and the design page. Where you are on the
+ * home page, and the way around it, is the Locator's job.
  */
-export const NavWrapper = ({ hasArchive = false }: NavWrapperProps) => {
+export const NavWrapper = () => {
   const isLight = useIsLightTheme();
   const { t } = useCopy();
-  const active = useActiveSection(
-    hasArchive
-      ? [HERO, PROJECTS, ARCHIVE, META, SITE_FOOTER]
-      : [HERO, PROJECTS, META, SITE_FOOTER],
-  );
 
   return (
     <>
-      <CenterNav>
-        <Button
-          as={Link}
-          href={`/#${HERO}`}
-          onClick={recordOrigin}
-          aria-current={isCurrent(active, HERO)}
-        >
-          <Label>{t("nav.hero")}</Label>
-        </Button>
-        <Button
-          as={Link}
-          href={`/#${PROJECTS}`}
-          onClick={recordOrigin}
-          aria-current={isCurrent(active, PROJECTS)}
-        >
-          <Label>{t("nav.projects")}</Label>
-        </Button>
-        {hasArchive && (
-          <Button
-            as={Link}
-            href={`/#${ARCHIVE}`}
-            onClick={recordOrigin}
-            aria-current={isCurrent(active, ARCHIVE)}
-          >
-            <Label>{t("nav.archive")}</Label>
-          </Button>
-        )}
-        <Button
-          as={Link}
-          href={`/#${META}`}
-          onClick={recordOrigin}
-          aria-current={isCurrent(active, META)}
-        >
-          <Label>{t("nav.meta")}</Label>
-        </Button>
-        <Button
-          as={Link}
-          href={`/#${SITE_FOOTER}`}
-          onClick={recordOrigin}
-          aria-current={isCurrent(active, SITE_FOOTER)}
-        >
-          <Label>{t("nav.contact")}</Label>
-        </Button>
-      </CenterNav>
       <RightNav>
         <Button type="button" onClick={toggleTheme} aria-pressed={isLight}>
           <ThemeGlyph isLight={isLight} />

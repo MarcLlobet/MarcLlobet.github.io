@@ -1,5 +1,4 @@
 export { ScrollScene } from "./ScrollScene";
-export type { ScrollSceneProps } from "./ScrollScene";
 export {
   SCENE_SLOT_HERO,
   SCENE_SLOT_END,

@@ -5,8 +5,6 @@ import { GlobalStyles } from "./GlobalStyles";
 import { bricolageGrotesque, jetbrainsMono } from "./fonts";
 import { THEME_INIT_SCRIPT } from "./theme-init-script";
 import { BASE_PATH } from "./base-path";
-import { getPortfolioData } from "./data/github";
-import { selectProjects } from "./utils/projects";
 import { NavWrapper } from "./components/NavWrapper";
 import { PageReveal } from "./components/PageReveal";
 import { KeyboardBack } from "./components/KeyboardBack";
@@ -55,14 +53,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { repositories, pinned } = await getPortfolioData();
-  const { archive } = selectProjects(repositories, pinned);
-
   return (
     <html
       lang="en"
@@ -81,7 +76,7 @@ export default async function RootLayout({
                 <Brand as={Link} href={`/#${HERO}`}>
                   {copy["brand.name"]}
                 </Brand>
-                <NavWrapper hasArchive={archive.length > 0} />
+                <NavWrapper />
               </Header>
               <PageReveal>{children}</PageReveal>
             </Page>

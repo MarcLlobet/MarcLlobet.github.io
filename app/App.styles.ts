@@ -15,7 +15,8 @@ export const HeroSection = styled.div`
   justify-content: space-between;
   gap: clamp(1rem, 3svh, 2rem);
   min-block-size: calc(100svh - var(--nav-block-size));
-  padding-block: clamp(1.5rem, 6svh, 3.5rem);
+  /* The end clears the locator in the corner below */
+  padding-block: clamp(1.5rem, 6svh, 3.5rem) calc(4rem + 2svh);
   scroll-margin-block-start: var(--nav-block-size);
 `;
 

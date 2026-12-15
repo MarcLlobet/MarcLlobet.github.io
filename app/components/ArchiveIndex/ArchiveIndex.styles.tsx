@@ -9,6 +9,7 @@ const NO_HOVER = "(hover: none), (max-width: 760px)";
  * tail end are applied in JS, by useOverlapStack. */
 export const Section = styled.section`
   padding-block-end: var(--space-section);
+  scroll-margin-block-start: var(--nav-block-size);
 `;
 
 export const List = styled.ol`
