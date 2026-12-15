@@ -1,9 +1,9 @@
 "use client";
 
 import { Fragment } from "react";
-import { Mockup } from "../Mockup";
+import { MockupSvg } from "../Mockup/Mockup.styles";
 import { useCopy, type CopyKey } from "../../utils/copy";
-import { buildPipelineScreen, type PipelineTool } from "./pipelineShapes";
+import { SCREENS, SCREEN_VIEWBOX, type PipelineTool } from "./PipelineScreens";
 import {
   Caption,
   Cell,
@@ -142,9 +142,9 @@ export const BuildDiagram = () => {
             {stage.tools.map((item, j) => (
               <Cell key={item.id} data-stage={i} data-tool={j}>
                 <Frame>
-                  <Mockup
-                    build={(w, h) => buildPipelineScreen(item.id, w, h)}
-                  />
+                  <MockupSvg viewBox={SCREEN_VIEWBOX} focusable="false">
+                    {SCREENS[item.id]}
+                  </MockupSvg>
                 </Frame>
                 <Caption>{t(item.label)}</Caption>
               </Cell>

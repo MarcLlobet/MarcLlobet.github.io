@@ -98,7 +98,7 @@ export const Cell = styled.div`
   min-inline-size: 0;
 `;
 
-/* The same bordered window a project's own mockup sits in. */
+/* The same bordered window a project's own mockup sits in, around a screen scaled to fit it. */
 export const Frame = styled.div`
   position: relative;
   inline-size: 100%;
@@ -106,6 +106,14 @@ export const Frame = styled.div`
   overflow: hidden;
   border-radius: 0.375rem;
   border: 1px solid var(--color-line-strong);
+  background: var(--mk-surf);
+
+  path,
+  [class^="stroke-"] {
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 `;
 
 export const Caption = styled.span`
