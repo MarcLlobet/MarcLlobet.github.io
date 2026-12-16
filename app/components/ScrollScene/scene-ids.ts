@@ -10,7 +10,8 @@ export const PROJECTS = "projects";
 export const ARCHIVE = "archive";
 export const META = "meta";
 export const SITE_FOOTER = "site-footer";
-export const SCENE_HUD = "scene-hud";
+export const LOCATOR = "locator";
+export const LOCATOR_DIGITS = "locator-digits";
 
 export type SectionId =
   | typeof HERO

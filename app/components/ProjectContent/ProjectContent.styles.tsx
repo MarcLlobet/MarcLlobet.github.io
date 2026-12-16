@@ -31,7 +31,7 @@ export const Title = styled.h1`
   font-size: clamp(2rem, min(6vw, 9svh), 4.5rem);
   line-height: 0.95;
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   color: var(--color-heading);
 `;
 
@@ -43,7 +43,9 @@ export const Shot = styled.div<{ $accent: string }>`
   inline-size: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--c);
+  border: 1px solid var(--c);
+  border-radius: var(--radius-m);
+  background: var(--mk-surf);
 `;
 
 /* Scaled up a little past its frame (cropped by Shot's own overflow:hidden):
@@ -60,8 +62,7 @@ export const ShotImage = styled.img`
 
 export const ShotFallback = styled.div`
   position: absolute;
-  inset-block: 5% 0;
-  inset-inline: 5%;
+  inset: 0;
   overflow: hidden;
 `;
 
@@ -101,6 +102,7 @@ export const Tags = styled.div`
 export const Tag = styled.span`
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-s);
   color: var(--color-muted);
 `;
 
@@ -127,7 +129,7 @@ export const LanguageBar = styled.div`
   display: flex;
   block-size: 0.5rem;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-s);
 `;
 
 export const LanguageSegment = styled.span<{ $color?: string; $grow: number }>`

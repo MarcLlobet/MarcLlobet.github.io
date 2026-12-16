@@ -24,6 +24,7 @@ import { useSectionHash } from "./utils/useSectionHash";
 import { useTrackViews } from "./utils/useTrackViews";
 import { useOverlapStack } from "./utils/useOverlapStack";
 import { useScreenSteps } from "./utils/useScreenSteps";
+import { SectionHead } from "./components/SectionHead";
 import { useRestoreScroll } from "./utils/useRestoreScroll";
 import { GITHUB_URL } from "./constants";
 import {
@@ -40,16 +41,19 @@ import {
   NameLine,
   PitchDetail,
   Projects,
-  ProjectsHeader,
   ShapeSlot,
   Tagline,
-  Title,
 } from "./App.styles";
 import type { Repository, SiteRepository } from "./types";
 import { copy } from "./content/copy";
 import { useCopy } from "./utils/copy";
 
-const [ROLE_WORD_1, ROLE_WORD_2] = copy["hero.role"].split(" ");
+/* The name is the page's heading, one word per line */
+const [NAME_WORD_1, NAME_WORD_2] = copy["brand.name"].split(" ");
+
+/* "Building delightful…" after the role reads "Frontend Engineer, building delightful…" */
+const afterRole = (sentence: string) =>
+  sentence ? `, ${sentence[0].toLowerCase()}${sentence.slice(1)}` : "";
 
 /*
  * Purely decorative (aria-hidden): the cards already render fully revealed
@@ -97,13 +101,16 @@ const Hero = ({ bio, featured, archived, languages }: HeroProps) => {
       <HeroMiddle>
         <NameGroup>
           <Name>
-            <NameLine>{lettersOf(ROLE_WORD_1, 0)}</NameLine>
-            <NameLine>{lettersOf(ROLE_WORD_2, ROLE_WORD_1.length)}</NameLine>
+            <NameLine>{lettersOf(NAME_WORD_1, 0)}</NameLine>
+            <NameLine>{lettersOf(NAME_WORD_2, NAME_WORD_1.length)}</NameLine>
           </Name>
         </NameGroup>
         <ShapeSlot id={SCENE_SLOT_HERO} data-testid="hero-shape" />
       </HeroMiddle>
-      <Tagline>{tagline}</Tagline>
+      <Tagline>
+        {t("hero.role")}
+        {afterRole(tagline)}
+      </Tagline>
       <HeroBottom>
         {detail && <PitchDetail>{detail}</PitchDetail>}
         <Facts>
@@ -184,14 +191,13 @@ export const App = ({
   useTrackViews(sectionIds, projectIds);
 
   /*
-   * One screen at a time from the keyboard (↑/↓, Enter opens a project),
-   * and the hero plus every project snap with a mouse or trackpad.
+   * One screen at a time from the keyboard (↑/↓, Enter opens a project);
+   * the wheel and trackpad scroll freely.
    */
   useScreenSteps(
     archive.length > 0
       ? [HERO, ...projectIds, ARCHIVE, META, SITE_FOOTER]
       : [HERO, ...projectIds, META, SITE_FOOTER],
-    1 + projectIds.length,
   );
 
   return (
@@ -206,13 +212,14 @@ export const App = ({
         languages={languages}
       />
       <Projects id={PROJECTS} aria-labelledby="projects-title">
-        <ProjectsHeader>
-          <span>{t("home.eyebrow")}</span>
-          <span>
-            ({pad(total)}) {t("home.pinnedSuffix")}
-          </span>
-        </ProjectsHeader>
-        <Title id="projects-title">{t("home.title")}</Title>
+        <SectionHead
+          titleId="projects-title"
+          title={t("home.title")}
+          caption={[
+            t("home.eyebrow"),
+            `(${pad(total)}) ${t("home.pinnedSuffix")}`,
+          ]}
+        />
         {featured.map(({ repository, accent, kind }, index) => (
           <ProjectCase
             key={repository.id}
@@ -234,7 +241,7 @@ export const App = ({
         slotId={SCENE_SLOT_END}
         githubUrl={GITHUB_URL}
       />
-      <ScrollScene total={total} />
+      <ScrollScene />
     </div>
   );
 };

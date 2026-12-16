@@ -4,17 +4,15 @@ import { createGlobalStyle } from "styled-components";
 import { THEME_REVEAL_MS } from "./utils/theme";
 
 /*
- * Typography: Space Grotesk for everything you read, JetBrains Mono for
+ * Typography: Bricolage Grotesque for everything you read, JetBrains Mono for
  * labels, counters and metadata. Both are variable fonts, self-hosted and
  * loaded via next/font/local (app/fonts.ts), which sets --font-sans and
  * --font-mono on <html> — so they're not redeclared here.
  */
 const FontWeights = `
 :root {
-  --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  --font-weight-bold: 700;
 }
 `;
 
@@ -35,9 +33,28 @@ const GenericStyles = `
   --space-gutter: clamp(var(--space-s), 0.5rem + 2.5vw, var(--space-xl));
   --space-stack: clamp(var(--space-xs), 2svh, var(--space-m));
   --space-section-end: clamp(var(--space-s), 4svh, var(--space-xl));
-  --space-rail: clamp(var(--space-2xs), 4svh, var(--nav-block-size));
+  --space-rail: clamp(var(--space-2xs), 4svh, 3.5rem);
+  /* Room above a section's title, and between it and what follows */
+  --space-section: clamp(var(--space-xl), 12svh, 8rem);
+  --space-head-end: clamp(var(--space-m), 6svh, var(--space-2xl));
 
-  --nav-block-size: 3.5rem;
+  /* Display sizes: a section title, and a project's name (one step up) */
+  --text-section: clamp(2.5rem, min(6.5vw, 12svh), 6rem);
+  --text-project: clamp(2.5rem, min(8vw, 13svh), 7.5rem);
+
+  --page-max: 90rem;
+
+  /*
+   * Corners: two steps, by size, never more. Small marks (key caps, tags,
+   * the focus ring, the language bar) get the small one; every box you look
+   * into or press (the menu button and Close, the mockup frames, the Meta
+   * screens, the boxed case on /design) gets the large one. Lines and the
+   * colour squares stay square: they're marks, not boxes.
+   */
+  --radius-s: 0.25rem;
+  --radius-m: 0.5rem;
+  /* Room the fixed menu button takes in the top corner */
+  --menu-clearance: calc(var(--space-s) + var(--tap-target) + var(--space-s));
   --tap-target: 2.75rem;
   --shape-size: clamp(64px, 10vmin + 2rem, 180px);
   --selector-size: 20px;
@@ -64,6 +81,8 @@ const GenericStyles = `
   /* One signature accent, not a borrowed one: the accent is the project in view */
   --color-accent: var(--scene-accent);
   --color-accent-text: var(--color-heading);
+  /* The key colour as text: lime on dark (14.9:1), magenta on light (5.0:1) */
+  --color-key-text: var(--accent-1);
   /* Focus/hover highlight: the page's own ink, not the scrolling project accent */
   --color-focus: var(--color-heading);
 
@@ -102,12 +121,17 @@ html.light-theme {
   --color-muted: #5F5A53;
   --color-line: #D9D4CA;
   --color-line-strong: #C4BEB2;
-  --accent-1: #D5EF2C;
-  --accent-2: #D5EF2C;
-  --accent-3: #D5EF2C;
-  --accent-4: #D5EF2C;
-  --accent-5: #D5EF2C;
-  --accent-6: #D5EF2C;
+  /*
+   * Paper gets its own signal colour rather than a dimmed lime (lime on
+   * paper is 1.15:1): magenta, warm where the lime is acid, 5.0:1 on the
+   * ground and 4.5:1 on the surface, enough for lines, marks and text.
+   */
+  --accent-1: #C4157A;
+  --accent-2: #C4157A;
+  --accent-3: #C4157A;
+  --accent-4: #C4157A;
+  --accent-5: #C4157A;
+  --accent-6: #C4157A;
 
   --mk-surf: #EAE6DE;
   --mk-head: #E0DBD1;
@@ -115,6 +139,13 @@ html.light-theme {
   --mk-bar: #D3CDC2;
   --mk-bar2: #C2BBAE;
   --mk-grey: #99928A;
+}
+
+/* The Meta diagram's one clock (BuildDiagram): a number, so it animates */
+@property --beat {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 @property --scene-accent {
@@ -188,6 +219,19 @@ html[data-cursor-follower][data-cursor-follower] * {
   cursor: none;
 }
 
+/*
+ * The menu is a modal dialog, drawn in the top layer above everything,
+ * the follower dot included: inside it the system cursor comes back.
+ */
+html[data-cursor-follower][data-cursor-follower] dialog[open],
+html[data-cursor-follower][data-cursor-follower] dialog[open] * {
+  cursor: default;
+}
+
+html[data-cursor-follower][data-cursor-follower] dialog[open] :is(a, button) {
+  cursor: pointer;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -218,6 +262,11 @@ html {
   color: var(--color-text);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* The page stays put behind the open menu (a modal dialog) */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 a {
@@ -285,7 +334,7 @@ a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-s);
 }
 
 /*
@@ -314,9 +363,10 @@ button:focus-visible {
   background: var(--color-accent-text);
   color: var(--color-bg);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   z-index: 1000;
-  border-radius: 0 0 4px 4px;
+  border-end-start-radius: var(--radius-s);
+  border-end-end-radius: var(--radius-s);
 }
 
 .skip-to-content:focus {
@@ -351,7 +401,7 @@ p {
 }
 
 b {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 h2,h3,h4,h5,h6 {

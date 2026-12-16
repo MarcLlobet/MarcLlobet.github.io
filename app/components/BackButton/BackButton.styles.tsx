@@ -3,7 +3,7 @@
 import styled from "styled-components";
 import { mono } from "../../styles";
 
-/* Same reset NavWrapper's own Button uses: without it, a plain <button>
+/* Without this reset a plain <button>
  * keeps the browser's native chrome (grey background, border, padding) —
  * GlobalStyles only resets button's colour, not its appearance. The
  * hover-wipe underline (GlobalStyles' button::after) still applies for
@@ -13,7 +13,8 @@ export const Button = styled.button`
   display: inline-flex;
   align-items: center;
   min-block-size: var(--tap-target);
-  margin-block: clamp(1rem, 4svh, 2rem) 1rem;
+  /* Below the menu button in the corner */
+  margin-block: var(--menu-clearance) 1rem;
   padding: 0;
   background: none;
   border: none;

@@ -4,7 +4,7 @@ import styled from "styled-components";
 import Link from "next/link";
 import { mono } from "./styles";
 
-const Container = styled.main`
+const Container = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;

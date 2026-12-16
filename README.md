@@ -45,12 +45,12 @@ flowchart LR
 
 ### Runtime
 
-Three routes share one root layout, so the header and its theme/nav state never remount between them; a handful of small, independent client systems — not a framework — supply copy, theme and motion to whichever route is on screen.
+Three routes share one root layout, so the menu and its theme state never remount between them; a handful of small, independent client systems — not a framework — supply copy, theme and motion to whichever route is on screen.
 
 ```mermaid
 flowchart TD
     layout["RootLayout<br/>app/layout.tsx"]
-    nav["NavWrapper<br/>persistent header"]
+    nav["SiteMenu<br/>fixed triangle button and menu"]
     reveal["PageReveal<br/>clip-path route transition"]
 
     layout --> nav
@@ -69,7 +69,7 @@ flowchart TD
     subgraph shared["Shared client systems"]
         copy["Copy<br/>copy.json → useCopy() / t()<br/>registerCopy() merges lazy chunks"]
         theme["Theme<br/>toggleTheme()<br/>View Transitions circular reveal"]
-        scene["ScrollScene<br/>one rAF loop:<br/>reveal · accent colour · counter · WebGL triangle"]
+        scene["ScrollScene<br/>one rAF loop:<br/>reveal · accent colour · locator counter · WebGL triangle"]
     end
 
     nav --> theme
@@ -115,7 +115,9 @@ GitHub is the single source of truth, read **at build time**: `app/page.tsx` is 
 
 ### Motion
 
-`ScrollScene` directs the page from one animation frame loop: it reveals each project (`--p`, `--q`), sets the accent of the project in view, runs the counter and flies the impossible triangle (three real beams drawn with WebGL and a depth buffer, seen from the one angle where they look closed; no 3D library) from the hero to the counter and to the footer. Everything stays still with `prefers-reduced-motion`.
+`ScrollScene` directs the page from one animation frame loop: it reveals each project (`--p`, `--q`), sets the accent of the project in view, runs the menu's project counter and flies the impossible triangle (three real beams drawn with WebGL and a depth buffer, seen from the one angle where they look closed; no 3D library) in the hero: scrolling out of it takes it apart, so the trick shows, and it closes again as it lands in the footer. Its three beams slide out along their own axes, the same gesture as the menu button; the scroll progress is damped so it moves with a little weight. Everything stays still with `prefers-reduced-motion`.
+
+There is no header. `SiteMenu` is the site's one piece of chrome, the same on every page: a small, flat drawing of the impossible triangle fixed in the top corner, on a square of its own. Where you are (the section in view and the project counter on the home page, the page's name elsewhere) opens out of it on hover, on keyboard focus, and for a moment whenever it changes, then folds back. Pressed, the menu covers the page, the same on a phone and a desktop: a modal `<dialog>` over a dimmed, blurred backdrop, with every section in large type, the projects, the design page and a light theme switch. Its own copy of the button sits in the same corner, where the triangle's beams slide apart, and a Close button with its Esc key sits at the other end. The native modal dialog makes the page behind inert, so focus stays in the menu; focus starts on where you are, Escape or a click on the backdrop closes it, and focus returns to the button. The page doesn't scroll behind it. The footer repeats Design and the theme. ↑/↓ and Enter step through the home page's screens from the keyboard; the wheel and trackpad scroll freely.
 
 Set `GH_API_TOKEN` (a token that can read public repos) and optionally `GH_API_USERNAME` in `.env.local`, as in `.env.example`. With the token set, `pnpm snapshot:fixtures` refreshes the fixture from GitHub, so the build without a token shows the current projects, pins and descriptions. Without a token the build uses `app/data/fixtures/portfolio.json` and says so; the deploy sets `PORTFOLIO_REQUIRE_LIVE_DATA=true`, so it fails rather than publish fixtures.
 
@@ -166,8 +168,24 @@ The site supports both light and dark (default) themes.
 
 Two variable fonts, both under the SIL Open Font License and served from `app/public/fonts`:
 
-- **Space Grotesk** (`--font-sans`, weights 300–700) for names, headings and running text.
-- **JetBrains Mono** (`--font-mono`, weights 100–800) for labels, counters and metadata, always in small uppercase.
+- **Bricolage Grotesque** (`--font-sans`, weights 400–500, optical size 12–96) for names, headings and running text.
+- **JetBrains Mono** (`--font-mono`, weights 400–500) for labels, counters and metadata, always in small uppercase.
+
+Both files are cut down to what the site uses: 55 kB and 13 kB, down from 98 kB and 114 kB. They keep Basic Latin, Latin-1 and the few symbols on the page, weights 400–500 only, and only the kerning, mark and case features. To use another weight or character, re-cut them from the upstream variable fonts with [fontTools](https://github.com/fonttools/fonttools) (`pip install fonttools brotli`):
+
+```sh
+# Bricolage Grotesque: pin width, keep opsz, limit weight
+fonttools varLib.instancer "BricolageGrotesque[opsz,wdth,wght].ttf" wdth=100 wght=400:500 -o bricolage.ttf
+pyftsubset bricolage.ttf --flavor=woff2 --output-file=BricolageGrotesque-Variable.woff2 \
+  --layout-features=kern,mark,mkmk,ccmp,locl,case \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+0131,U+013F-0140,U+0152-0153,U+2013-2014,U+2018-201D,U+2022,U+2026,U+20AC,U+2190-2193"
+
+# JetBrains Mono: limit weight
+fonttools varLib.instancer "JetBrainsMono[wght].ttf" wght=400:500 -o mono.ttf
+pyftsubset mono.ttf --flavor=woff2 --output-file=JetBrainsMono-Variable.woff2 \
+  --layout-features=ccmp,locl,case,mark,mkmk,kern \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193,U+2197,U+21B5,U+232B"
+```
 
 Use the tokens, never a font name, so a future change happens in one place (`GlobalStyles.tsx`).
 

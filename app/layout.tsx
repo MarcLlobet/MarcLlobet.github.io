@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import StyledComponentsRegistry from "./registry";
 import { GlobalStyles } from "./GlobalStyles";
-import { spaceGrotesk, jetbrainsMono } from "./fonts";
+import { bricolageGrotesque, jetbrainsMono } from "./fonts";
 import { THEME_INIT_SCRIPT } from "./theme-init-script";
 import { BASE_PATH } from "./base-path";
-import { getPortfolioData } from "./data/github";
-import { selectProjects } from "./utils/projects";
-import { NavWrapper } from "./components/NavWrapper";
 import { PageReveal } from "./components/PageReveal";
 import { KeyboardBack } from "./components/KeyboardBack";
 import { Analytics } from "./components/Analytics";
 import { LazyCursorFollower } from "./components/Shell/LazyCursorFollower";
-import { Page, Header, Brand } from "./components/Shell/Shell.styles";
-import { HERO } from "./components/ScrollScene/scene-ids";
+import { Page } from "./components/Shell/Shell.styles";
+import { SiteMenu } from "./components/SiteMenu";
+import {
+  ARCHIVE,
+  HERO,
+  META,
+  PROJECTS,
+  SITE_FOOTER,
+  type SectionId,
+} from "./components/ScrollScene/scene-ids";
+import { getPortfolioData } from "./data/github";
+import { accentFor, displayName, selectProjects } from "./utils/projects";
 import { copy } from "./content/copy";
 
 /*
@@ -60,13 +66,26 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  /* The home page's sections and projects, for the menu */
   const { repositories, pinned } = await getPortfolioData();
-  const { archive } = selectProjects(repositories, pinned);
+  const { featured, archive } = selectProjects(repositories, pinned);
+  const sections: SectionId[] = [
+    HERO,
+    PROJECTS,
+    ...(archive.length > 0 ? ([ARCHIVE] as const) : []),
+    META,
+    SITE_FOOTER,
+  ];
+  const projects = featured.map((repository, index) => ({
+    id: repository.name,
+    name: displayName(repository.name),
+    accent: accentFor(index),
+  }));
 
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${bricolageGrotesque.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <script
@@ -76,14 +95,15 @@ export default async function RootLayout({
         <StyledComponentsRegistry>
           <GlobalStyles />
           <div id="root">
+            <SiteMenu
+              name={copy["brand.name"]}
+              sections={sections}
+              projects={projects}
+            />
             <Page>
-              <Header>
-                <Brand as={Link} href={`/#${HERO}`}>
-                  {copy["brand.name"]}
-                </Brand>
-                <NavWrapper hasArchive={archive.length > 0} />
-              </Header>
-              <PageReveal>{children}</PageReveal>
+              <main>
+                <PageReveal>{children}</PageReveal>
+              </main>
             </Page>
             <LazyCursorFollower />
             <KeyboardBack />

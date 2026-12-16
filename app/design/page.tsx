@@ -4,7 +4,9 @@ import { useState, useSyncExternalStore } from "react";
 import { Mockup } from "../components/Mockup";
 import { ProjectCase } from "../components/ProjectCase";
 import { ScrollScene, SCENE_SLOT_HERO } from "../components/ScrollScene";
+import { TriangleMark } from "../components/SiteMenu/TriangleMark";
 import { isLightTheme, subscribeToTheme } from "../utils/theme";
+import { Caption, Head } from "../components/SectionHead";
 import {
   Row,
   RowGo,
@@ -43,6 +45,7 @@ import {
   TileShot,
   Token,
   Triangle,
+  Decomposed,
   TriangleSlot,
   Value,
 } from "./design.styles";
@@ -79,30 +82,37 @@ const ALL_TOKENS = [...SURFACES, ...ACCENT_TOKENS, ...MOCKUP_TONES];
 const TYPE = [
   {
     kind: "display",
-    name: "Name",
-    role: "The hero, once per page",
-    size: "clamp(4.5rem, min(15vw, 22svh), 14.5rem)",
+    name: "Hero",
+    role: "The headline, once per page",
+    size: "clamp(2.5rem, min(7vw, 10svh), 5.5rem)",
     text: "Marc Llobet",
   },
   {
     kind: "project",
     name: "Project",
-    role: "The title of a case",
-    size: "clamp(2rem, min(12vw, 14svh), 11.5rem)",
+    role: "The name of a case",
+    size: "--text-project",
     text: "mobile store",
+  },
+  {
+    kind: "section",
+    name: "Section",
+    role: "A chapter: Projects, Archive, Meta",
+    size: "--text-section",
+    text: "Archive",
   },
   {
     kind: "row",
     name: "Archive row",
     role: "A line of the index",
-    size: "clamp(1.625rem, 3.4vw, 3rem)",
+    size: "clamp(1.25rem, 1.9vw, 1.75rem)",
     text: "vanilla documents",
   },
   {
     kind: "tagline",
     name: "Tagline",
     role: "What a project is, in one line",
-    size: "clamp(1.25rem, min(2.3vw, 4svh), 2.125rem)",
+    size: "clamp(1.25rem, 1.9vw, 1.75rem)",
     text: "Satellite heat data on a map anyone can open",
   },
   {
@@ -116,7 +126,7 @@ const TYPE = [
     kind: "label",
     name: "Label",
     role: "Counters, languages, links",
-    size: "0.8125rem · JetBrains Mono",
+    size: "0.8125rem, JetBrains Mono",
     text: "01 / 06 · TypeScript",
   },
 ] as const;
@@ -205,11 +215,13 @@ export default function DesignPage() {
   return (
     <>
       <Intro>
-        <Eyebrow>
-          <span>{t("design.intro.eyebrowLeft")}</span>
-          <span>{t("design.intro.eyebrowRight")}</span>
-        </Eyebrow>
-        <PageTitle>{t("design.intro.title")}</PageTitle>
+        <Head>
+          <PageTitle>{t("design.intro.title")}</PageTitle>
+          <Caption>
+            <span>{t("design.intro.eyebrowLeft")}</span>
+            <span>{t("design.intro.eyebrowRight")}</span>
+          </Caption>
+        </Head>
         <Lead>{t("design.intro.lead")}</Lead>
       </Intro>
 
@@ -347,16 +359,28 @@ export default function DesignPage() {
         </SectionHead>
         <Triangle>
           <TriangleSlot id={SCENE_SLOT_HERO} data-testid="design-shape" />
-          <Note>
-            {t("design.triangle.noteContinuedPrefix")}
-            <code>prefers-reduced-motion</code>
-            {t("design.triangle.noteContinuedSuffix")}
-          </Note>
+          <div>
+            <Note>
+              {t("design.triangle.noteContinuedPrefix")}
+              <code>prefers-reduced-motion</code>
+              {t("design.triangle.noteContinuedSuffix")}
+            </Note>
+            <Decomposed>
+              <figure>
+                <TriangleMark />
+                <figcaption>{t("design.triangle.closed")}</figcaption>
+              </figure>
+              <figure>
+                <TriangleMark apart still />
+                <figcaption>{t("design.triangle.apart")}</figcaption>
+              </figure>
+            </Decomposed>
+          </div>
         </Triangle>
       </Section>
 
       {/* The scene draws the triangle over the page, into the slot above */}
-      <ScrollScene total={0} />
+      <ScrollScene />
     </>
   );
 }

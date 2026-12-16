@@ -16,7 +16,7 @@ export const Cap = styled.kbd`
   block-size: 1.75em;
   padding-inline: 0.35em;
   border: 1px solid var(--color-line-strong);
-  border-radius: 2px;
+  border-radius: var(--radius-s);
   font: inherit;
   letter-spacing: 0;
   color: var(--color-text);

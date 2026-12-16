@@ -22,6 +22,7 @@ import {
   Detail,
   Dot,
   Frame,
+  Head,
   Index,
   Languages,
   Links,
@@ -79,18 +80,20 @@ export const ProjectCase = ({
       data-accent={accent}
       $accent={accent}
     >
-      <Meta>
-        <Index>
-          <Dot aria-hidden="true" />
-          {pad(index + 1)} / {pad(total)}
-        </Index>
-        <Languages>
-          {visibleLanguages(repository).map((language) => (
-            <span key={language}>{language}</span>
-          ))}
-        </Languages>
-      </Meta>
-      <Name id={titleId}>{name}</Name>
+      <Head>
+        <Name id={titleId}>{name}</Name>
+        <Meta>
+          <Index>
+            <Dot aria-hidden="true" />
+            {pad(index + 1)} / {pad(total)}
+          </Index>
+          <Languages>
+            {visibleLanguages(repository).map((language) => (
+              <span key={language}>{language}</span>
+            ))}
+          </Languages>
+        </Meta>
+      </Head>
       <Body>
         <Frame
           ref={frameRef}

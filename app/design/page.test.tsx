@@ -12,7 +12,7 @@ describe("DesignPage", () => {
       "Type",
       "The line",
       "Mockups",
-      "One project, one screen",
+      "One project",
       "The impossible triangle",
     ]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeVisible();

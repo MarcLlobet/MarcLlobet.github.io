@@ -8,29 +8,46 @@ const TWO_COLUMNS =
 const WIDE = "(min-width: 1100px)";
 
 /*
- * One project = one screen: the section is at least as tall as the viewport and
- * the frame takes whatever the meta, the name and the text leave, so nothing is
- * measured in advance. --p (reveal) and --q (mockup build) go from 0 to 1 as the
- * project scrolls in; the scene sets them.
+ * One project: its name with the counter and languages beside it, then the
+ * frame and the text. As tall as its content, not pinned to one screen: the
+ * frame keeps its own proportions and the text never gets cut short.
+ * --p (reveal) and --q (mockup build) go from 0 to 1 as the project scrolls
+ * in; the scene sets them.
  */
 export const Case = styled.section<{ $accent: string }>`
   --c: ${({ $accent }) => $accent};
   --p: 1;
   display: flex;
   flex-direction: column;
-  min-block-size: 100svh;
   border-block-start: 1px solid var(--color-line);
-  padding-block: clamp(1rem, 5svh, 2.5rem) clamp(1.5rem, 8svh, 4.5rem);
+  padding-block: clamp(var(--space-l), 9svh, 6rem) var(--space-section);
+`;
+
+/* The name and, on its baseline at the end side, the counter and languages. */
+export const Head = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: last baseline;
+  gap: var(--space-xs) var(--space-l);
+  margin-block-end: var(--space-head-end);
 `;
 
 export const Meta = styled.div`
   ${mono}
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
   color: var(--color-muted);
+
+  @media (max-width: 560px) {
+    flex-basis: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
 `;
 
 export const Index = styled.span`
@@ -58,40 +75,38 @@ export const Languages = styled.span`
 `;
 
 export const Name = styled.h2`
-  margin-block: clamp(0.5rem, 2svh, 1rem) clamp(1.5rem, 6svh, 3.5rem);
+  margin: 0;
   padding-block: 0;
   font-family: var(--font-sans);
-  font-size: clamp(2rem, min(12vw, 14svh), 11.5rem);
-  line-height: 0.88;
+  font-size: var(--text-project);
+  line-height: 0.9;
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   color: var(--color-heading);
   overflow-wrap: anywhere;
   text-wrap: balance;
   text-align: start;
   transform: translateX(calc((1 - var(--p)) * 7%));
-  opacity: calc(0.25 + var(--p) * 0.75);
 `;
 
-/* The body takes the rest of the screen: the frame is its stretching row */
 export const Body = styled.div`
-  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(min(6rem, 14svh), 1fr) auto;
-  gap: clamp(1rem, 3svh, 2.5rem) 2rem;
+  gap: var(--space-l) clamp(2rem, 5vw, 5rem);
   align-items: end;
-  min-block-size: 0;
 
   @media ${TWO_COLUMNS} {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: minmax(min(6rem, 14svh), 1fr);
   }
 `;
 
-/* Every project lays out the same way: frame on the start side, text on the end side. */
+/*
+ * Every project lays out the same way: frame on the start side, text on the
+ * end side. The frame is one thin line in the project's colour, the same on
+ * all four sides; the mockup fills everything inside it.
+ */
 export const Frame = styled.a`
-  /* The frame lifts its mockup instead of drawing a line */
+  /* The frame's own line is its border, not the global link underline */
   &::after {
     content: none;
   }
@@ -99,9 +114,12 @@ export const Frame = styled.a`
   position: relative;
   display: block;
   inline-size: 100%;
-  block-size: 100%;
+  aspect-ratio: 16 / 10;
+  max-block-size: 68svh;
   overflow: hidden;
-  background: var(--c);
+  border: 1px solid var(--c);
+  border-radius: var(--radius-m);
+  background: var(--mk-surf);
   clip-path: inset(
     calc((1 - var(--p)) * 46%) calc((1 - var(--p)) * 3%) round 2px
   );
@@ -111,16 +129,11 @@ export const Frame = styled.a`
     grid-column: 1 / span 7;
     justify-self: start;
   }
-
-  @media ${WIDE} {
-    grid-column: 1 / span 8;
-  }
 `;
 
 export const Shot = styled.div`
   position: absolute;
-  inset-block: 4% 0;
-  inset-inline: 4%;
+  inset: 0;
   overflow: hidden;
   transform: scale(calc(1.16 - var(--p) * 0.16));
   transform-origin: 50% 0;
@@ -132,7 +145,7 @@ export const Text = styled.div`
   gap: clamp(0.75rem, 2.5svh, 1.375rem);
   min-inline-size: 0;
   /* The counter floats over the bottom start: the links stay clear of it */
-  padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(2.5rem + env(safe-area-inset-bottom, 0px));
 
   @media ${TWO_COLUMNS} {
     grid-row: 1;
@@ -146,53 +159,16 @@ export const Text = styled.div`
 `;
 
 export const Tagline = styled.p`
-  font-size: clamp(1.25rem, min(2.3vw, 4svh), 2.125rem);
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--color-heading);
   text-wrap: balance;
-  /* However long the sentence, it gives way so the project keeps to one screen */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
-  overflow: hidden;
-
-  @media (max-height: 760px) {
-    -webkit-line-clamp: 5;
-  }
-
-  @media (max-height: 620px) {
-    -webkit-line-clamp: 4;
-  }
-
-  @media (max-height: 440px) {
-    -webkit-line-clamp: 3;
-  }
-
-  @media (max-height: 400px) {
-    -webkit-line-clamp: 2;
-  }
-
-  /* On the smallest phone the mockup needs the room more than the words do */
-  @media (max-width: 360px) {
-    -webkit-line-clamp: 3;
-  }
 `;
 
 export const Detail = styled.p`
   max-inline-size: 46ch;
   color: var(--color-muted);
-
-  @media (max-height: 700px) {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-  }
-
-  @media (max-height: 600px) {
-    -webkit-line-clamp: 2;
-  }
 `;
 
 export const Links = styled.p`

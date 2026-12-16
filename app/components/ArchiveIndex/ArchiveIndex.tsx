@@ -13,8 +13,8 @@ import { rememberScroll } from "../../utils/returnNav";
 import { useImagePreload } from "../../utils/useImagePreload";
 import { useCopy } from "../../utils/copy";
 import type { Repository } from "../../types";
+import { SectionHead } from "../SectionHead";
 import {
-  Header,
   List,
   Row,
   RowGo,
@@ -23,7 +23,6 @@ import {
   RowNumber,
   RowTagline,
   Section,
-  Title,
 } from "./ArchiveIndex.styles";
 
 export type ArchiveIndexProps = {
@@ -82,13 +81,14 @@ export const ArchiveIndex = ({ repositories }: ArchiveIndexProps) => {
   const { t } = useCopy();
   return (
     <Section id="archive" aria-labelledby="archive-title">
-      <Header>
-        <span>{t("archive.eyebrow")}</span>
-        <span>
-          ({pad(repositories.length)}) {t("archive.taggedDemoSuffix")}
-        </span>
-      </Header>
-      <Title id="archive-title">{t("archive.title")}</Title>
+      <SectionHead
+        titleId="archive-title"
+        title={t("archive.title")}
+        caption={[
+          t("archive.eyebrow"),
+          `(${pad(repositories.length)}) ${t("archive.taggedDemoSuffix")}`,
+        ]}
+      />
       <List>
         {repositories.map((repository, index) => (
           <li key={repository.id}>
