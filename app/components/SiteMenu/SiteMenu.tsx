@@ -22,6 +22,7 @@ import { TriangleMark } from "./TriangleMark";
 import { Key, KeyHint } from "../KeyHint";
 import {
   Bar,
+  Close,
   Count,
   Counter,
   Digits,
@@ -51,6 +52,8 @@ const DIALOG_ID = "site-menu";
 const PROJECT_PATH = /^\/projects\/([^/.]+)(?:\.html)?\/?$/;
 /** How long the closing animation plays before the dialog goes. */
 const CLOSE_MS = 280;
+/** How long where you are stays out after it changes. */
+const PEEK_MS = 1600;
 
 const LABEL = {
   [HERO]: "nav.hero",
@@ -161,6 +164,23 @@ export const SiteMenu = ({ name, sections, projects }: SiteMenuProps) => {
     return () => dialog.removeEventListener("cancel", onCancel);
   });
 
+  /*
+   * Where you are opens out of the button for a moment whenever it changes
+   * (and once on arrival), then folds back to the bare triangle. On a touch
+   * screen, with no hover, this is how it says where you are.
+   */
+  const peekKey = `${where}|${count}`;
+  useEffect(() => {
+    const button = buttonRef.current;
+    if (!button) return;
+    button.setAttribute("data-peek", "");
+    const timer = window.setTimeout(
+      () => button.removeAttribute("data-peek"),
+      PEEK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [peekKey]);
+
   /* Focus starts on where you are, or on the first link */
   useEffect(() => {
     if (!open) return;
@@ -242,10 +262,16 @@ export const SiteMenu = ({ name, sections, projects }: SiteMenuProps) => {
                 <TriangleMark apart />
                 <Where>{where}</Where>
               </Toggle>
-              <KeyHint>
-                <Key glyph="esc" label={t("keys.escape")} />
+              <Close
+                type="button"
+                aria-label={t("menu.close")}
+                onClick={() => hide()}
+              >
                 {t("menu.closeHint")}
-              </KeyHint>
+                <KeyHint>
+                  <Key glyph="esc" label={t("keys.escape")} />
+                </KeyHint>
+              </Close>
             </Bar>
             <Sections>
               {sections.map((id) => (

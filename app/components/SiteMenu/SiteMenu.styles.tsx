@@ -21,14 +21,19 @@ export const Root = styled.nav`
   ${CORNER}
 `;
 
+/*
+ * At rest only the triangle, on a small square of its own so it reads
+ * against any page. Where you are opens out of the button itself on hover,
+ * on keyboard focus, and for a moment whenever it changes ([data-peek]).
+ */
 export const Toggle = styled.button`
   ${mono}
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  min-inline-size: var(--tap-target);
   min-block-size: var(--tap-target);
   padding-block: 0.375rem;
-  padding-inline: 0.5rem 0.875rem;
+  padding-inline: 0.5rem;
   background: var(--color-bg);
   border: 1px solid var(--color-line);
   color: var(--color-text);
@@ -45,11 +50,38 @@ export const Toggle = styled.button`
   }
 `;
 
+/* The label's room: closed to nothing at rest, opening to the right */
+const SHOWN = `
+  max-inline-size: 18rem;
+  margin-inline-start: 0.75rem;
+  padding-inline-end: 0.375rem;
+  opacity: 1;
+`;
+
 export const Where = styled.span`
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
+  max-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
   color: var(--color-text);
+  transition:
+    max-inline-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s ease;
+
+  ${Toggle}:hover > &,
+  ${Toggle}:focus-visible > &,
+  ${Toggle}[data-peek] > & {
+    ${SHOWN}
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `;
 
 /* Only while a project is on screen; folded away otherwise. */
@@ -155,10 +187,38 @@ export const Bar = styled.div`
   ${mono}
   position: fixed;
   ${CORNER}
+  inset-inline-end: max(
+    var(--space-gutter),
+    env(safe-area-inset-right, 0px),
+    calc((100% - var(--page-max)) / 2 + var(--space-gutter))
+  );
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-m);
+`;
+
+/* Close, said in words at the other end of the bar, with its key */
+export const Close = styled.button`
+  ${mono}
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: var(--tap-target);
+  padding-block: 0;
+  padding-inline: 0.75rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
   color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+
+  &:hover {
+    color: var(--color-heading);
+    border-color: var(--color-line-strong);
+  }
 `;
 
 const row = `

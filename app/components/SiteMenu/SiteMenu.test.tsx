@@ -90,7 +90,7 @@ describe("SiteMenu", () => {
       "/#ts-only",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /^Close menu/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveFocus();
   });
@@ -120,6 +120,19 @@ describe("SiteMenu", () => {
     const link = screen.getByRole("link", { name: /ts only/ });
     await waitFor(() => expect(link).toHaveAttribute("aria-current", "true"));
     expect(link).toHaveFocus();
+  });
+
+  it("says where you are for a moment when that changes, then folds away", () => {
+    vi.useFakeTimers();
+    renderMenu();
+    const toggle = screen.getByRole("button", { name: /^Menu/ });
+    expect(toggle).toHaveAttribute("data-peek");
+    act(() => vi.advanceTimersByTime(2000));
+    expect(toggle).not.toHaveAttribute("data-peek");
+    const [sections] = FakeIntersectionObserver.instances;
+    act(() => sections.trigger("meta"));
+    expect(toggle).toHaveAttribute("data-peek");
+    vi.useRealTimers();
   });
 
   it("names the page it's on away from home", () => {
