@@ -3,20 +3,22 @@
 import styled, { keyframes } from "styled-components";
 import { mono } from "../../styles";
 
-/*
- * The site's only chrome: one fixed button in the top corner, on every page,
- * lined up with the content's start edge. No header bar above the page.
- */
-export const Root = styled.nav`
-  ${mono}
-  position: fixed;
-  z-index: 40;
+/* Lines the button up with the page content's start edge, at any width */
+const CORNER = `
   inset-block-start: max(var(--space-s), env(safe-area-inset-top, 0px));
   inset-inline-start: max(
     var(--space-gutter),
     env(safe-area-inset-left, 0px),
     calc((100% - var(--page-max)) / 2 + var(--space-gutter))
   );
+`;
+
+/* The site's only chrome: one fixed button in the top corner, on every page. */
+export const Root = styled.nav`
+  ${mono}
+  position: fixed;
+  z-index: 40;
+  ${CORNER}
 `;
 
 export const Toggle = styled.button`
@@ -38,8 +40,7 @@ export const Toggle = styled.button`
     content: none;
   }
 
-  &:hover,
-  &[aria-expanded="true"] {
+  &:hover {
     border-color: var(--color-line-strong);
   }
 `;
@@ -77,116 +78,184 @@ export const Digits = styled.span`
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 `;
 
-const unfold = keyframes`
-  from {
-    clip-path: inset(0 100% 100% 0);
-  }
-
-  to {
-    clip-path: inset(0);
-  }
+const fadeIn = keyframes`
+  from { opacity: 0; }
+`;
+const fadeOut = keyframes`
+  to { opacity: 0; }
+`;
+const rise = keyframes`
+  from { opacity: 0; transform: translateY(0.75rem); }
 `;
 
 /*
- * The menu, unfolding from the button's corner: the same index on every
- * page (sections and projects), then the design page and the theme.
+ * The menu over the whole page, the same on a phone and a desktop: a modal
+ * dialog, its backdrop dimming and blurring the page so where you were still
+ * shows through. The rows rise in one after another.
  */
-export const Panel = styled.div`
-  position: absolute;
-  inset-block-start: calc(100% + var(--space-3xs));
-  inset-inline-start: 0;
-  min-inline-size: 16rem;
-  max-block-size: calc(100svh - var(--tap-target) - 3rem);
+export const Overlay = styled.dialog`
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding-block: calc(var(--menu-clearance) + var(--space-l)) var(--space-xl);
+  padding-inline: max(
+    var(--space-gutter),
+    calc((100% - var(--page-max)) / 2 + var(--space-gutter))
+  );
   overflow-block: auto;
-  padding-block: 0.5rem;
-  background: var(--color-bg);
-  border: 1px solid var(--color-line-strong);
-  box-shadow: 0 1.5rem 3rem -1.5rem var(--color-bg);
-  transform-origin: 0 0;
-  animation: ${unfold} 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  overscroll-behavior: contain;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  animation: ${fadeIn} 0.35s ease;
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+    backdrop-filter: blur(14px);
+    animation: ${fadeIn} 0.35s ease;
+  }
+
+  &[data-closing],
+  &[data-closing]::backdrop {
+    animation: ${fadeOut} 0.28s ease forwards;
+  }
+
+  li {
+    animation: ${rise} 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  ${Array.from(
+    { length: 14 },
+    (_, i) => `
+      li:nth-of-type(${i + 1}) { animation-delay: ${60 + i * 35}ms; }
+    `,
+  ).join("")}
 
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    &,
+    &::backdrop,
+    li {
+      animation: none;
+    }
+  }
+`;
+
+/* Its own copy of the button, in exactly the same corner */
+export const Bar = styled.div`
+  position: fixed;
+  ${CORNER}
+`;
+
+const row = `
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem 1rem;
+  inline-size: 100%;
+  border-block-end: 1px solid var(--color-line);
+  color: var(--color-muted);
+  transition: color 0.3s;
+
+  &:hover,
+  &[aria-current="true"] {
+    color: var(--color-heading);
   }
 
-  &:not([data-open]) {
-    display: none;
-  }
-
-  ul,
-  ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  ol ol {
-    padding-inline-start: 1rem;
-  }
-
-  a,
-  button {
-    ${mono}
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    inline-size: 100%;
-    min-block-size: 2.25rem;
-    padding-block: 0;
-    padding-inline: 1rem;
-    background: none;
-    border: none;
-    color: var(--color-muted);
-    text-align: start;
-    cursor: pointer;
-  }
-
-  a::after,
-  button::after {
-    inset-inline: 1rem;
-    inline-size: auto;
-  }
-
-  /*
-   * Where you are: full ink, and a small accent pointer at the far end of
-   * the row (a triangle, pointing back at the name). No underline: that
-   * stays the hover and focus gesture.
-   */
-  a[aria-current="true"] {
-    color: var(--color-text);
-  }
-
-  a[aria-current="true"]::before {
+  /* Where you are: a small accent pointer at the far end of the row */
+  &[aria-current="true"]::before {
     content: "";
     order: 1;
     flex: none;
+    align-self: center;
     margin-inline-start: auto;
-    inline-size: 0.4375rem;
-    block-size: 0.5rem;
+    inline-size: 0.5625rem;
+    block-size: 0.625rem;
     background: var(--accent-1);
     clip-path: polygon(0 50%, 100% 0, 100% 100%);
   }
 
-  a[aria-current="true"]:dir(rtl)::before {
+  &[aria-current="true"]:dir(rtl)::before {
     clip-path: polygon(100% 50%, 0 0, 0 100%);
   }
 `;
 
-export const Divider = styled.hr`
-  margin-block: 0.5rem;
-  margin-inline: 1rem;
-  border: none;
+export const Sections = styled.ol`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-inline-size: 60rem;
   border-block-start: 1px solid var(--color-line);
 `;
 
+/* A section: in the display face, a step below a section title */
+export const Section = styled.a`
+  ${row}
+  padding-block: clamp(0.5rem, 1.6svh, 1rem);
+  font-family: var(--font-sans);
+  font-size: clamp(1.75rem, min(5vw, 6svh), 3.25rem);
+  text-transform: none;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+`;
+
+export const Projects = styled.ol`
+  list-style: none;
+  margin: 0;
+  padding-block: 0.25rem 0.5rem;
+  padding-inline: 0;
+  border-block-end: 1px solid var(--color-line);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  column-gap: var(--space-l);
+`;
+
+export const Project = styled.a`
+  ${row}
+  ${mono}
+  align-items: center;
+  min-block-size: var(--tap-target);
+  border-block-end: none;
+`;
+
 export const Dot = styled.span<{ $accent: string }>`
+  flex: none;
   inline-size: 0.5rem;
   block-size: 0.5rem;
   background: ${({ $accent }) => $accent};
 `;
 
-/* The theme switch's state, read out and shown: Dark / Light */
+/* The design page and the theme, small, after the index */
+export const Extras = styled.ul`
+  ${mono}
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-l);
+  margin: 0;
+  margin-block-start: var(--space-l);
+  padding: 0;
+
+  a,
+  button {
+    ${mono}
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: var(--tap-target);
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+`;
+
+/* The theme switch's state, shown: On / Off */
 export const State = styled.span`
-  margin-inline-start: auto;
-  color: var(--color-text);
+  color: var(--color-muted);
 `;

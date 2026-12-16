@@ -129,5 +129,7 @@
   "menu.design": "Design",
   "menu.lightTheme": "Light theme",
   "menu.on": "On",
-  "menu.off": "Off"
+  "menu.off": "Off",
+  "menu.close": "Close menu",
+  "menu.title": "Menu"
 }

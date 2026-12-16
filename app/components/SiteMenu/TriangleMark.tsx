@@ -1,6 +1,6 @@
 "use client";
 
-import styled from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 
 /*
  * The impossible triangle as a flat drawing: the three beams of the WebGL
@@ -9,8 +9,9 @@ import styled from "styled-components";
  * menu button is there at once, with or without WebGL.
  *
  * Each beam is its own group so it can slide along its own axis: closed, the
- * three join into the triangle; open ([aria-expanded="true"] on the button
- * around it), they pull apart and the illusion comes undone.
+ * three join into the triangle; `apart`, they pull apart (animating there
+ * when it appears) and the illusion comes undone; inside [data-closing]
+ * they slide back together.
  */
 const BEAMS = [
   {
@@ -41,7 +42,22 @@ const ORDER = [
 const APART = ["12.7px, 7.3px", "0px, -14.7px", "-12.7px, 7.3px"];
 const HINT = ["3.2px, 1.8px", "0px, -3.7px", "-3.2px, 1.8px"];
 
-const Svg = styled.svg`
+const apartFrom = APART.map(
+  (shift) => keyframes`
+    from { transform: none; }
+    to { transform: translate(${shift}); }
+  `,
+);
+const backFrom = APART.map(
+  (shift) => keyframes`
+    from { transform: translate(${shift}); }
+    to { transform: none; }
+  `,
+);
+
+const EASE = "0.6s cubic-bezier(0.2, 0.8, 0.2, 1)";
+
+const Svg = styled.svg<{ $apart: boolean }>`
   inline-size: 1.75rem;
   block-size: auto;
   overflow: visible;
@@ -60,30 +76,47 @@ const Svg = styled.svg`
   }
 
   g {
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform ${EASE};
   }
 
-  ${APART.map(
-    (shift, i) => `
-      button:hover > & g:nth-of-type(${i + 1}) {
-        transform: translate(${HINT[i]});
-      }
+  ${({ $apart }) =>
+    $apart
+      ? APART.map(
+          (shift, i) => css`
+            g:nth-of-type(${i + 1}) {
+              transform: translate(${shift});
+              animation: ${apartFrom[i]} ${EASE};
+            }
 
-      [aria-expanded="true"] > & g:nth-of-type(${i + 1}) {
-        transform: translate(${shift});
-      }
-    `,
-  ).join("")}
+            [data-closing] & g:nth-of-type(${i + 1}) {
+              transform: none;
+              animation: ${backFrom[i]} 0.3s ease-in;
+            }
+          `,
+        )
+      : HINT.map(
+          (shift, i) => css`
+            button:hover > & g:nth-of-type(${i + 1}) {
+              transform: translate(${shift});
+            }
+          `,
+        )}
 
   @media (prefers-reduced-motion: reduce) {
     g {
       transition: none;
+      animation: none !important;
     }
   }
 `;
 
-export const TriangleMark = () => (
-  <Svg viewBox="0 0 104.7 120.8" aria-hidden="true" focusable="false">
+export const TriangleMark = ({ apart = false }: { apart?: boolean }) => (
+  <Svg
+    viewBox="0 0 104.7 120.8"
+    aria-hidden="true"
+    focusable="false"
+    $apart={apart}
+  >
     {BEAMS.map((beam, i) => (
       <g key={i}>
         {ORDER[i].map((face) => (

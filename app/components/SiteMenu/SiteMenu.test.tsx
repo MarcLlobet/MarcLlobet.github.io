@@ -48,11 +48,15 @@ const renderMenu = () =>
     <SiteMenu name="Marc Llobet" sections={SECTIONS} projects={PROJECTS} />,
   );
 
+const openMenu = () =>
+  fireEvent.click(screen.getByRole("button", { name: /^Menu/ }));
+
 describe("SiteMenu", () => {
   beforeEach(() => {
     navigation.pathname = "/";
     FakeIntersectionObserver.instances = [];
     vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
     for (const id of ["hero", "projects", "meta", "gryphon", "ts-only"]) {
       const el = document.createElement("div");
       el.id = id;
@@ -67,17 +71,18 @@ describe("SiteMenu", () => {
     document.body.innerHTML = "";
   });
 
-  it("is a button that names itself and where you are", () => {
+  it("is a button that names itself and where you are, and opens a dialog", () => {
     renderMenu();
     const toggle = screen.getByRole("button", { name: "Menu, Top" });
+    expect(toggle).toHaveAttribute("aria-haspopup", "dialog");
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveAttribute("aria-controls", "site-menu");
   });
 
-  it("opens with focus on the first link, and Escape gives focus back", () => {
+  it("opens with focus on the first link, and closing hands focus back", () => {
     renderMenu();
-    const toggle = screen.getByRole("button", { name: /Menu/ });
-    fireEvent.click(toggle);
+    openMenu();
+    const toggle = screen.getByRole("button", { name: /^Menu/ });
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "Top" })).toHaveFocus();
     expect(screen.getByRole("link", { name: /ts only/ })).toHaveAttribute(
@@ -85,42 +90,36 @@ describe("SiteMenu", () => {
       "/#ts-only",
     );
 
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: /^Close menu/ }));
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveFocus();
   });
 
-  it("closes once focus leaves it, or a link is followed", () => {
+  it("closes on Escape (the dialog's cancel) and when a link is followed", () => {
     renderMenu();
-    const toggle = screen.getByRole("button", { name: /Menu/ });
-    fireEvent.click(toggle);
-    const outside = document.createElement("button");
-    document.body.append(outside);
-    fireEvent.focusIn(outside);
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    openMenu();
+    const dialog = document.getElementById("site-menu")!;
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("link", { name: "Meta" })).toBeNull();
 
-    fireEvent.click(toggle);
+    openMenu();
     fireEvent.click(screen.getByRole("link", { name: "Meta" }));
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Meta" })).toBeNull();
   });
 
-  it("says which project is in view, out loud and in the index", async () => {
+  it("starts on, and marks, the project in view", async () => {
     renderMenu();
     const [sections, projects] = FakeIntersectionObserver.instances;
     act(() => {
       sections.trigger("projects");
       projects.trigger("ts-only");
     });
-    const toggle = await screen.findByRole("button", {
-      name: "Menu, Projects, 2 of 2",
-    });
-    fireEvent.click(toggle);
-    await waitFor(() =>
-      expect(screen.getByRole("link", { name: /ts only/ })).toHaveAttribute(
-        "aria-current",
-        "true",
-      ),
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Menu, Projects, 2 of 2" }),
     );
+    const link = screen.getByRole("link", { name: /ts only/ });
+    await waitFor(() => expect(link).toHaveAttribute("aria-current", "true"));
+    expect(link).toHaveFocus();
   });
 
   it("names the page it's on away from home", () => {
@@ -135,7 +134,7 @@ describe("SiteMenu", () => {
 
   it("switches the theme, and says whether it's on", async () => {
     renderMenu();
-    fireEvent.click(screen.getByRole("button", { name: /Menu/ }));
+    openMenu();
     const theme = screen.getByRole("switch", { name: "Light theme" });
     expect(theme).toHaveAttribute("aria-checked", "false");
     fireEvent.click(theme);
@@ -147,7 +146,7 @@ describe("SiteMenu", () => {
 
   it("links to the design page", () => {
     renderMenu();
-    fireEvent.click(screen.getByRole("button", { name: /Menu/ }));
+    openMenu();
     expect(screen.getByRole("link", { name: "Design" })).toHaveAttribute(
       "href",
       "/design",

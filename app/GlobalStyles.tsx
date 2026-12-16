@@ -227,6 +227,11 @@ html {
   text-size-adjust: 100%;
 }
 
+/* The page stays put behind the open menu (a modal dialog) */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 a {
   font-weight: 500;
   color: var(--color-muted);
