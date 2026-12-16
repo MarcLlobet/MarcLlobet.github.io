@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Mockup } from "../components/Mockup";
 import { ProjectCase } from "../components/ProjectCase";
 import { ScrollScene, SCENE_SLOT_HERO } from "../components/ScrollScene";
+import { TriangleMark } from "../components/SiteMenu/TriangleMark";
 import { isLightTheme, subscribeToTheme } from "../utils/theme";
 import { Caption, Head } from "../components/SectionHead";
 import {
@@ -44,6 +45,7 @@ import {
   TileShot,
   Token,
   Triangle,
+  Decomposed,
   TriangleSlot,
   Value,
 } from "./design.styles";
@@ -357,11 +359,23 @@ export default function DesignPage() {
         </SectionHead>
         <Triangle>
           <TriangleSlot id={SCENE_SLOT_HERO} data-testid="design-shape" />
-          <Note>
-            {t("design.triangle.noteContinuedPrefix")}
-            <code>prefers-reduced-motion</code>
-            {t("design.triangle.noteContinuedSuffix")}
-          </Note>
+          <div>
+            <Note>
+              {t("design.triangle.noteContinuedPrefix")}
+              <code>prefers-reduced-motion</code>
+              {t("design.triangle.noteContinuedSuffix")}
+            </Note>
+            <Decomposed>
+              <figure>
+                <TriangleMark />
+                <figcaption>{t("design.triangle.closed")}</figcaption>
+              </figure>
+              <figure>
+                <TriangleMark apart still />
+                <figcaption>{t("design.triangle.apart")}</figcaption>
+              </figure>
+            </Decomposed>
+          </div>
         </Triangle>
       </Section>
 

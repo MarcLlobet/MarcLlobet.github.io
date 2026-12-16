@@ -57,7 +57,7 @@ const backFrom = APART.map(
 
 const EASE = "0.6s cubic-bezier(0.2, 0.8, 0.2, 1)";
 
-const Svg = styled.svg<{ $apart: boolean }>`
+const Svg = styled.svg<{ $apart: boolean; $still: boolean }>`
   inline-size: 1.75rem;
   block-size: auto;
   overflow: visible;
@@ -102,6 +102,14 @@ const Svg = styled.svg<{ $apart: boolean }>`
           `,
         )}
 
+  ${({ $still }) =>
+    $still &&
+    css`
+      && g {
+        animation: none;
+      }
+    `}
+
   @media (prefers-reduced-motion: reduce) {
     g {
       transition: none;
@@ -110,12 +118,20 @@ const Svg = styled.svg<{ $apart: boolean }>`
   }
 `;
 
-export const TriangleMark = ({ apart = false }: { apart?: boolean }) => (
+export const TriangleMark = ({
+  apart = false,
+  still = false,
+}: {
+  apart?: boolean;
+  /** Apart without sliding there: a diagram, not a gesture */
+  still?: boolean;
+}) => (
   <Svg
     viewBox="0 0 104.7 120.8"
     aria-hidden="true"
     focusable="false"
     $apart={apart}
+    $still={still}
   >
     {BEAMS.map((beam, i) => (
       <g key={i}>

@@ -193,10 +193,13 @@ export const ScrollScene = () => {
        * same gesture as the menu button, so the joins open up and the trick
        * shows. Scrolling back closes it.
        */
-      const projectsTop = document.getElementById(PROJECTS)?.offsetTop ?? vh;
-      const raw = reduced
-        ? 0
-        : clamp(window.scrollY / Math.max(1, projectsTop * 0.75));
+      /* Only the home page takes it apart: elsewhere (/design) it stays whole */
+      const projectsEl = document.getElementById(PROJECTS);
+      const projectsTop = projectsEl?.offsetTop ?? vh;
+      const raw =
+        reduced || !projectsEl
+          ? 0
+          : clamp(window.scrollY / Math.max(1, projectsTop * 0.75));
       /* Eases towards the scroll instead of jumping with every wheel step */
       eased += (raw - eased) * (reduced ? 1 : SETTLE);
       if (Math.abs(raw - eased) < 0.0005) eased = raw;

@@ -116,7 +116,7 @@
   "design.case.title": "One project",
   "design.case.note": "A case is its name, with the counter and languages on its baseline, then the frame and the text. The frame keeps its own proportions and the text is never cut short, so a case is as tall as it needs to be. This is the real component, boxed so you can see where it ends.",
   "design.triangle.title": "The impossible triangle",
-  "design.triangle.note": "The mark is a Penrose triangle drawn in WebGL. On the home page it waits in the hero; scrolling out of it swings the camera off the one angle where the three beams look joined, so they come apart, and it closes again as it lands in the footer. Here it sits in the slot below: the same renderer, the same model.",
+  "design.triangle.note": "The mark is a Penrose triangle drawn in WebGL. On the home page it waits in the hero; scrolling out of it slides its three beams apart along their own axes, so the trick shows, and it closes again as it lands in the footer. Here it stays whole, in the slot below: the same renderer, the same model.",
   "design.triangle.noteContinuedPrefix": "Three beams fly in and lock on load; after that only the scroll turns them. At ",
   "design.triangle.noteContinuedSuffix": " the model is still the model: built, still, and never swapped for a flat drawing.",
   "keys.arrowUp": "Arrow up",
@@ -133,5 +133,7 @@
   "menu.close": "Close menu",
   "menu.title": "Menu",
   "keys.escape": "Escape",
-  "menu.closeHint": "Close"
+  "menu.closeHint": "Close",
+  "design.triangle.closed": "Joined",
+  "design.triangle.apart": "Apart"
 }

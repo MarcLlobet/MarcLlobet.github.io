@@ -337,6 +337,31 @@ export const Triangle = styled.div`
   }
 `;
 
+/*
+ * The same three beams, flat, twice: joined (the menu button at rest) and
+ * slid apart along their own axes (the button pressed, and the hero as it
+ * scrolls away), so you can see there's no trick in the parts themselves.
+ */
+export const Decomposed = styled.div`
+  ${mono}
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
+  margin-block-start: var(--space-l);
+  color: var(--color-muted);
+
+  figure {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    margin: 0;
+  }
+
+  svg {
+    inline-size: 4.5rem;
+  }
+`;
+
 /* The room the triangle lands in: the scene draws it over this box */
 export const TriangleSlot = styled.div`
   inline-size: clamp(11rem, 26vw, 22rem);
