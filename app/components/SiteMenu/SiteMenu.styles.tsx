@@ -31,14 +31,15 @@ export const Toggle = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* A square at rest: as tall as it is wide */
   min-inline-size: var(--tap-target);
-  min-block-size: var(--tap-target);
-  padding-block: 0.375rem;
+  block-size: var(--tap-target);
+  padding-block: 0;
   /*
    * Optically centred, not measured: the triangle's weight sits on its
-   * right-hand beam, so it's nudged left (no start padding, a little end).
+   * right-hand beam, so it's nudged a little left of the box's centre.
    */
-  padding-inline: 0 0.5rem;
+  padding-inline: 0 0.25rem;
   background: var(--color-bg);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-m);
