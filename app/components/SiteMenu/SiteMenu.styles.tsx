@@ -147,12 +147,28 @@ export const Panel = styled.div`
     inline-size: auto;
   }
 
+  /*
+   * Where you are: full ink, and a small accent pointer at the far end of
+   * the row (a triangle, pointing back at the name). No underline: that
+   * stays the hover and focus gesture.
+   */
   a[aria-current="true"] {
     color: var(--color-text);
   }
 
-  a[aria-current="true"]::after {
-    transform: scaleX(1);
+  a[aria-current="true"]::before {
+    content: "";
+    order: 1;
+    flex: none;
+    margin-inline-start: auto;
+    inline-size: 0.4375rem;
+    block-size: 0.5rem;
+    background: var(--accent-1);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+
+  a[aria-current="true"]:dir(rtl)::before {
+    clip-path: polygon(100% 50%, 0 0, 0 100%);
   }
 `;
 

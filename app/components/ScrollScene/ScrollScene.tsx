@@ -26,8 +26,34 @@ const INTRO_DELAY = 0.35;
 const INTRO_STAGGER = 0.18;
 const INTRO_DURATION = 1.5;
 const INTRO_END = INTRO_DELAY + 2 * INTRO_STAGGER + INTRO_DURATION;
-/** How far the camera swings away (radians) once the trick is revealed. */
-const ORBIT = 1.25;
+/**
+ * How the triangle comes apart as the hero scrolls away. Several ways to
+ * compare on a preview with ?triangle=<name>; the first is the default.
+ * - slide: no camera move; each beam slides out along its own axis, the
+ *   same gesture as the menu button.
+ * - stagger: the same slide, one beam after another, with a slight turn.
+ * - turn: the camera alone swings off the one angle that closes it.
+ * - orbit: the camera swings and the beams drift apart and spin a little.
+ */
+const VARIANTS = ["slide", "stagger", "turn", "orbit"] as const;
+type Variant = (typeof VARIANTS)[number];
+
+const readVariant = (): Variant => {
+  const asked = new URLSearchParams(window.location.search).get("triangle");
+  return VARIANTS.find((name) => name === asked) ?? VARIANTS[0];
+};
+
+/** Each beam's own axis in the model: x, then y, then z. */
+const AXES: Vec3[] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+
+/** How far, in model units, a beam slides out at most (L is 100). */
+const SLIDE = 46;
+/** Damping of the scroll progress: a little lag reads as weight, not jitter. */
+const SETTLE = 0.12;
 
 const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 const easeInOut = (x: number) =>
@@ -102,6 +128,8 @@ export const ScrollScene = () => {
     let lastActive = -2;
     let introPulsed = false;
     let frame = 0;
+    let eased = 0;
+    const variant = readVariant();
     let lastCovered = -1;
 
     const tick = (now: number) => {
@@ -181,13 +209,17 @@ export const ScrollScene = () => {
 
       /*
        * The trick, revealed by scrolling: while Projects slides up over the
-       * (pinned) hero, the camera swings away from the one angle where the
-       * beams look joined and they drift apart. Scrolling back closes it.
+       * (pinned) hero, it comes apart (see VARIANTS for how). Scrolling back
+       * closes it.
        */
       const projectsTop = document.getElementById(PROJECTS)?.offsetTop ?? vh;
-      const h = reduced
+      const raw = reduced
         ? 0
-        : easeInOut(clamp(window.scrollY / Math.max(1, projectsTop * 0.75)));
+        : clamp(window.scrollY / Math.max(1, projectsTop * 0.75));
+      /* Eases towards the scroll instead of jumping with every wheel step */
+      eased += (raw - eased) * (reduced ? 1 : SETTLE);
+      if (Math.abs(raw - eased) < 0.0005) eased = raw;
+      const h = easeInOut(eased);
       const footerTop =
         document.getElementById(SITE_FOOTER)?.getBoundingClientRect().top ??
         Infinity;
@@ -201,7 +233,8 @@ export const ScrollScene = () => {
       let x = heroAnchor.x;
       let y = heroAnchor.y;
       /* Seen from the side its beams reach further: it shrinks to stay in its slot */
-      let size = heroAnchor.size * lerp(1, 0.68, h);
+      const turns = variant === "turn" || variant === "orbit";
+      let size = heroAnchor.size * lerp(1, turns ? 0.7 : 0.82, h);
       if (endAnchor && f > 0) {
         /* From just above the screen, not from wherever the hero went */
         y = Math.max(y, -size);
@@ -212,20 +245,40 @@ export const ScrollScene = () => {
 
       const beams = BEAMS.map((beam, i) => {
         const k = intro[i];
-        /* Apart: a third of the way back towards where it flew in from */
-        const away = lerp(1, 0.9, apart);
-        const position = beam.home.map((v, j) =>
-          lerp(starts[i][j], v, k * away),
+        const landed = beam.home.map((v, j) => lerp(starts[i][j], v, k));
+        let slide = 0;
+        let drift = 0;
+        let spinBy = 0;
+        if (variant === "slide") slide = apart;
+        if (variant === "stagger")
+          slide = easeInOut(clamp((apart - i * 0.18) / 0.64));
+        if (variant === "orbit") {
+          drift = apart * 0.1;
+          spinBy = apart * 0.18;
+        }
+        const position = landed.map(
+          (v, j) =>
+            v +
+            AXES[i][j] * slide * SLIDE +
+            (starts[i][j] - beam.home[j]) * drift * k,
         ) as Vec3;
         const spin = beam.spin.map(
-          (angle) => angle * (1 - k) + angle * 0.18 * apart,
+          (angle) => angle * (1 - k) + angle * spinBy,
         ) as Vec3;
         return beamMatrix(position, spin);
       });
 
+      const orbit =
+        variant === "turn"
+          ? apart * 1.5
+          : variant === "orbit"
+            ? apart * 1.25
+            : variant === "stagger"
+              ? apart * 0.35
+              : 0;
       const rotation = [
         quat(finaleAxis, f * Math.PI * 2),
-        quat(orbitAxis, apart * ORBIT),
+        quat(orbitAxis, orbit),
       ].reduce(multiply);
 
       /* Colour: the page's own ink, light or dark */
