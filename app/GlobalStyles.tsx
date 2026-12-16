@@ -81,11 +81,7 @@ const GenericStyles = `
   /* One signature accent, not a borrowed one: the accent is the project in view */
   --color-accent: var(--scene-accent);
   --color-accent-text: var(--color-heading);
-  /*
-   * The key colour as text: the lime itself on dark (14.9:1). On the light
-   * ground the lime can't carry type (1.15:1), so light theme swaps in a
-   * deep olive from the same hue (5.4:1).
-   */
+  /* The key colour as text: lime on dark (14.9:1), olive on light (5.4:1) */
   --color-key-text: var(--accent-1);
   /* Focus/hover highlight: the page's own ink, not the scrolling project accent */
   --color-focus: var(--color-heading);
@@ -125,13 +121,18 @@ html.light-theme {
   --color-muted: #5F5A53;
   --color-line: #D9D4CA;
   --color-line-strong: #C4BEB2;
-  --color-key-text: #5C6800;
-  --accent-1: #D5EF2C;
-  --accent-2: #D5EF2C;
-  --accent-3: #D5EF2C;
-  --accent-4: #D5EF2C;
-  --accent-5: #D5EF2C;
-  --accent-6: #D5EF2C;
+  /*
+   * The lime can't hold its own on paper: 1.15:1 against the ground, so a
+   * 1px frame, a colour square or a lit mockup cell all but disappear. The
+   * light theme keeps the hue and deepens it to olive, 5.4:1 on the ground
+   * (4.9:1 on the surface): enough for lines, marks and text alike.
+   */
+  --accent-1: #5C6800;
+  --accent-2: #5C6800;
+  --accent-3: #5C6800;
+  --accent-4: #5C6800;
+  --accent-5: #5C6800;
+  --accent-6: #5C6800;
 
   --mk-surf: #EAE6DE;
   --mk-head: #E0DBD1;
