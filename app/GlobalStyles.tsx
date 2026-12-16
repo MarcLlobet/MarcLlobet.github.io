@@ -195,6 +195,19 @@ html[data-cursor-follower][data-cursor-follower] * {
   cursor: none;
 }
 
+/*
+ * The menu is a modal dialog, drawn in the top layer above everything,
+ * the follower dot included: inside it the system cursor comes back.
+ */
+html[data-cursor-follower][data-cursor-follower] dialog[open],
+html[data-cursor-follower][data-cursor-follower] dialog[open] * {
+  cursor: default;
+}
+
+html[data-cursor-follower][data-cursor-follower] dialog[open] :is(a, button) {
+  cursor: pointer;
+}
+
 * {
   box-sizing: border-box;
 }

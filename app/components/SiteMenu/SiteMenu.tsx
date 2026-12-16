@@ -19,6 +19,7 @@ import {
   type SectionId,
 } from "../ScrollScene/scene-ids";
 import { TriangleMark } from "./TriangleMark";
+import { Key, KeyHint } from "../KeyHint";
 import {
   Bar,
   Count,
@@ -241,6 +242,10 @@ export const SiteMenu = ({ name, sections, projects }: SiteMenuProps) => {
                 <TriangleMark apart />
                 <Where>{where}</Where>
               </Toggle>
+              <KeyHint>
+                <Key glyph="esc" label={t("keys.escape")} />
+                {t("menu.closeHint")}
+              </KeyHint>
             </Bar>
             <Sections>
               {sections.map((id) => (

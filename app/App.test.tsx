@@ -4,7 +4,12 @@ import { render, screen } from "@testing-library/react";
 import { mockRepos } from "./mocks/repos";
 import { mockBio } from "./mocks/bio";
 
-describe("App", () => {
+/*
+ * The whole home page in jsdom: the first render also pays for loading every
+ * component and injecting all their styles, which on a CI runner has come
+ * close to Vitest's 5 s default. The bound is generous, not the work.
+ */
+describe("App", { timeout: 20_000 }, () => {
   it("renders without crashing", () => {
     const { getByTestId } = render(
       <App repositories={mockRepos} bio={mockBio} site={null} />,

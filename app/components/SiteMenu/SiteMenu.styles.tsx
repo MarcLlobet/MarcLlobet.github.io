@@ -124,6 +124,12 @@ export const Overlay = styled.dialog`
     animation: ${fadeOut} 0.28s ease forwards;
   }
 
+  /* No hover-wipe line in here: hovering brightens the words instead */
+  a::after,
+  button::after {
+    content: none;
+  }
+
   li {
     animation: ${rise} 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
@@ -144,10 +150,15 @@ export const Overlay = styled.dialog`
   }
 `;
 
-/* Its own copy of the button, in exactly the same corner */
+/* Its own copy of the button, in exactly the same corner, and how to leave */
 export const Bar = styled.div`
+  ${mono}
   position: fixed;
   ${CORNER}
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  color: var(--color-muted);
 `;
 
 const row = `
@@ -250,8 +261,15 @@ export const Extras = styled.ul`
     padding: 0;
     background: none;
     border: none;
-    color: var(--color-text);
+    color: var(--color-muted);
     cursor: pointer;
+    transition: color 0.3s;
+  }
+
+  a:hover,
+  button:hover,
+  a[aria-current="true"] {
+    color: var(--color-heading);
   }
 `;
 
