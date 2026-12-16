@@ -83,7 +83,7 @@ const TYPE = [
     name: "Hero",
     role: "The headline, once per page",
     size: "clamp(2.5rem, min(7vw, 10svh), 5.5rem)",
-    text: "Frontend Engineer",
+    text: "Marc Llobet",
   },
   {
     kind: "project",

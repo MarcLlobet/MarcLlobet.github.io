@@ -1,2 +1,2 @@
 export { Locator } from "./Locator";
-export type { LocatorProps, LocatorProject, LocatorSection } from "./Locator";
+export type { LocatorProps, LocatorProject } from "./Locator";

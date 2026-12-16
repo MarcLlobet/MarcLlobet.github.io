@@ -23,7 +23,8 @@ export const Page = styled.div`
  * Flex, not grid: a grid track stretches its item to fill it by default,
  * which would have given Brand's underline (sized to ITS OWN box) far more
  * width than its text. Flex children size to their own content instead, so
- * Brand, the centre nav and the right nav each take only what they need.
+ * the start (the name, or the home page's locator) and the right nav each
+ * take only what they need.
  */
 export const Header = styled.header`
   position: sticky;

@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { Locator } from "./Locator";
+import type { SectionId } from "../ScrollScene/scene-ids";
 
 class FakeIntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
@@ -31,11 +32,7 @@ class FakeIntersectionObserver {
   }
 }
 
-const SECTIONS = [
-  { id: "hero", label: "Hero" },
-  { id: "projects", label: "Projects" },
-  { id: "meta", label: "Meta" },
-];
+const SECTIONS: SectionId[] = ["hero", "projects", "meta"];
 const PROJECTS = [
   { id: "gryphon", name: "gryphon", accent: "red" },
   { id: "ts-only", name: "ts only", accent: "blue" },

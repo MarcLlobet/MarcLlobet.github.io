@@ -3,7 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useCopy } from "../../utils/copy";
 import { useActiveSection } from "../../utils/useActiveSection";
-import { LOCATOR_DIGITS, PROJECTS, LOCATOR } from "../ScrollScene/scene-ids";
+import {
+  ARCHIVE,
+  HERO,
+  LOCATOR,
+  LOCATOR_DIGITS,
+  META,
+  PROJECTS,
+  SITE_FOOTER,
+  type SectionId,
+} from "../ScrollScene/scene-ids";
 import {
   Count,
   Counter,
@@ -17,15 +26,22 @@ import {
   Where,
 } from "./Locator.styles";
 
-export type LocatorSection = { id: string; label: string };
 export type LocatorProject = { id: string; name: string; accent: string };
 
 export type LocatorProps = {
-  sections: LocatorSection[];
+  sections: SectionId[];
   projects: LocatorProject[];
 };
 
 const PANEL_ID = "locator-index";
+
+const LABEL = {
+  [HERO]: "nav.hero",
+  [PROJECTS]: "nav.projects",
+  [ARCHIVE]: "nav.archive",
+  [META]: "nav.meta",
+  [SITE_FOOTER]: "nav.contact",
+} as const satisfies Record<SectionId, string>;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -44,11 +60,10 @@ export const Locator = ({ sections, projects }: LocatorProps) => {
   const rootRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const active = useActiveSection(sections.map(({ id }) => id));
+  const active = useActiveSection(sections) as SectionId | null;
   const activeProject = useActiveSection(projects.map(({ id }) => id));
   const inProjects = active === PROJECTS;
-  const where =
-    sections.find(({ id }) => id === active)?.label ?? sections[0]?.label;
+  const where = t(LABEL[active ?? sections[0] ?? HERO]);
 
   useEffect(() => {
     if (!open) return;
@@ -95,14 +110,14 @@ export const Locator = ({ sections, projects }: LocatorProps) => {
       </Toggle>
       <Panel id={PANEL_ID} data-open={open ? "" : undefined}>
         <ol>
-          {sections.map(({ id, label }) => (
+          {sections.map((id) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 onClick={close}
                 aria-current={current(active === id && !inProjects)}
               >
-                {label}
+                {t(LABEL[id])}
               </a>
               {id === PROJECTS && (
                 <Projects>

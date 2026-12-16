@@ -4,44 +4,27 @@ import styled from "styled-components";
 import { mono } from "../../styles";
 
 /*
- * The one "you are here" on the home page, always in the same corner: the
- * section in view, and the project counter while the projects are on
- * screen. Pressed, it opens the whole page as an index above itself.
+ * The one "you are here" on the home page, at the start of the header where
+ * the name is on every other page: the section in view, and the project
+ * counter while the projects are on screen. Pressed, it opens the whole page
+ * as an index just below.
  */
 export const Root = styled.nav`
   ${mono}
-  position: fixed;
-  z-index: 30;
-  inset-inline-start: max(1rem, env(safe-area-inset-left, 0px));
-  inset-block-end: calc(1rem + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  gap: 0.5rem;
+  position: relative;
 `;
 
 export const Toggle = styled.button`
   ${mono}
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  min-block-size: 3rem;
-  padding-block: 0.5rem;
-  padding-inline: 0.875rem;
-  background: var(--color-bg);
-  border: 1px solid var(--color-line);
+  min-block-size: var(--tap-target);
+  padding: 0;
+  background: none;
+  border: none;
   color: var(--color-text);
   cursor: pointer;
-  transition: border-color 0.3s;
-
-  &::after {
-    content: none;
-  }
-
-  &:hover,
-  &[aria-expanded="true"] {
-    border-color: var(--color-line-strong);
-  }
 `;
 
 export const Where = styled.span`
@@ -101,12 +84,17 @@ export const Plus = styled.span`
 `;
 
 export const Panel = styled.div`
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + var(--space-3xs));
+  inset-inline-start: 0;
   min-inline-size: 16rem;
-  max-block-size: calc(100svh - var(--nav-block-size) - 6rem);
+  max-block-size: calc(100svh - var(--nav-block-size) - 2rem);
   overflow-block: auto;
   padding-block: 0.5rem;
   background: var(--color-bg);
   border: 1px solid var(--color-line-strong);
+  box-shadow: 0 1.5rem 3rem -1.5rem var(--color-bg);
 
   &:not([data-open]) {
     display: none;

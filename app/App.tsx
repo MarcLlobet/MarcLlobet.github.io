@@ -18,13 +18,7 @@ import {
 import { SiteFooter } from "./components/SiteFooter";
 import { Key } from "./components/KeyHint";
 import { mockupFor, type MockupKind } from "./mockups";
-import {
-  accentFor,
-  displayName,
-  selectProjects,
-  splitDescription,
-} from "./utils/projects";
-import { Locator } from "./components/Locator";
+import { accentFor, selectProjects, splitDescription } from "./utils/projects";
 import { getAllLanguages } from "./utils/getAllLanguages";
 import { useSectionHash } from "./utils/useSectionHash";
 import { useTrackViews } from "./utils/useTrackViews";
@@ -54,7 +48,12 @@ import type { Repository, SiteRepository } from "./types";
 import { copy } from "./content/copy";
 import { useCopy } from "./utils/copy";
 
-const [ROLE_WORD_1, ROLE_WORD_2] = copy["hero.role"].split(" ");
+/* The name is the page's heading, one word per line */
+const [NAME_WORD_1, NAME_WORD_2] = copy["brand.name"].split(" ");
+
+/* "Building delightful…" after the role reads "Frontend Engineer, building delightful…" */
+const afterRole = (sentence: string) =>
+  sentence ? `, ${sentence[0].toLowerCase()}${sentence.slice(1)}` : "";
 
 /*
  * Purely decorative (aria-hidden): the cards already render fully revealed
@@ -71,14 +70,6 @@ const ScrollScene = dynamic(
 );
 
 const NO_PINS: string[] = [];
-
-const SECTION_LABEL = {
-  [HERO]: "nav.hero",
-  [PROJECTS]: "nav.projects",
-  [ARCHIVE]: "nav.archive",
-  [META]: "nav.meta",
-  [SITE_FOOTER]: "nav.contact",
-} as const satisfies Record<SectionId, string>;
 
 type Item = { repository: Repository; accent: string; kind: MockupKind };
 
@@ -110,13 +101,16 @@ const Hero = ({ bio, featured, archived, languages }: HeroProps) => {
       <HeroMiddle>
         <NameGroup>
           <Name>
-            <NameLine>{lettersOf(ROLE_WORD_1, 0)}</NameLine>
-            <NameLine>{lettersOf(ROLE_WORD_2, ROLE_WORD_1.length)}</NameLine>
+            <NameLine>{lettersOf(NAME_WORD_1, 0)}</NameLine>
+            <NameLine>{lettersOf(NAME_WORD_2, NAME_WORD_1.length)}</NameLine>
           </Name>
         </NameGroup>
         <ShapeSlot id={SCENE_SLOT_HERO} data-testid="hero-shape" />
       </HeroMiddle>
-      <Tagline>{tagline}</Tagline>
+      <Tagline>
+        {t("hero.role")}
+        {afterRole(tagline)}
+      </Tagline>
       <HeroBottom>
         {detail && <PitchDetail>{detail}</PitchDetail>}
         <Facts>
@@ -246,14 +240,6 @@ export const App = ({
         id={SITE_FOOTER}
         slotId={SCENE_SLOT_END}
         githubUrl={GITHUB_URL}
-      />
-      <Locator
-        sections={sectionIds.map((id) => ({ id, label: t(SECTION_LABEL[id]) }))}
-        projects={featured.map(({ repository, accent }) => ({
-          id: repository.name,
-          name: displayName(repository.name),
-          accent,
-        }))}
       />
       <ScrollScene />
     </div>

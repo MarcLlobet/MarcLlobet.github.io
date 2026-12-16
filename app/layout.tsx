@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import StyledComponentsRegistry from "./registry";
 import { GlobalStyles } from "./GlobalStyles";
 import { bricolageGrotesque, jetbrainsMono } from "./fonts";
@@ -10,8 +9,18 @@ import { PageReveal } from "./components/PageReveal";
 import { KeyboardBack } from "./components/KeyboardBack";
 import { Analytics } from "./components/Analytics";
 import { LazyCursorFollower } from "./components/Shell/LazyCursorFollower";
-import { Page, Header, Brand } from "./components/Shell/Shell.styles";
-import { HERO } from "./components/ScrollScene/scene-ids";
+import { Page, Header } from "./components/Shell/Shell.styles";
+import { HeaderStart } from "./components/Shell/HeaderStart";
+import {
+  ARCHIVE,
+  HERO,
+  META,
+  PROJECTS,
+  SITE_FOOTER,
+  type SectionId,
+} from "./components/ScrollScene/scene-ids";
+import { getPortfolioData } from "./data/github";
+import { accentFor, displayName, selectProjects } from "./utils/projects";
 import { copy } from "./content/copy";
 
 /*
@@ -53,11 +62,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  /* The home page's sections and projects, for the locator in the header */
+  const { repositories, pinned } = await getPortfolioData();
+  const { featured, archive } = selectProjects(repositories, pinned);
+  const sections: SectionId[] = [
+    HERO,
+    PROJECTS,
+    ...(archive.length > 0 ? ([ARCHIVE] as const) : []),
+    META,
+    SITE_FOOTER,
+  ];
+  const projects = featured.map((repository, index) => ({
+    id: repository.name,
+    name: displayName(repository.name),
+    accent: accentFor(index),
+  }));
+
   return (
     <html
       lang="en"
@@ -73,9 +98,11 @@ export default function RootLayout({
           <div id="root">
             <Page>
               <Header>
-                <Brand as={Link} href={`/#${HERO}`}>
-                  {copy["brand.name"]}
-                </Brand>
+                <HeaderStart
+                  name={copy["brand.name"]}
+                  sections={sections}
+                  projects={projects}
+                />
                 <NavWrapper />
               </Header>
               <PageReveal>{children}</PageReveal>
