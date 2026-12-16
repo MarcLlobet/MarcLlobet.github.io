@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="150" viewBox="0 0 560 150" role="img">
+<title>Performance 94 · Accessibility 100 · Best Practices 100 · SEO 100</title>
+<g>
+  <circle cx="70" cy="60" r="42" fill="#0cce6b" fill-opacity="0.1" stroke="#0cce6b" stroke-opacity="0.2" stroke-width="7"/>
+  <circle cx="70" cy="60" r="42" fill="none" stroke="#0cce6b" stroke-width="7" stroke-linecap="round" stroke-dasharray="248.1 263.9" transform="rotate(-90 70 60)"/>
+  <text x="70" y="70" text-anchor="middle" font-family="Roboto Mono, Menlo, monospace" font-size="28" fill="#0cce6b">94</text>
+  <text x="70" y="136" text-anchor="middle" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" fill="#9198a1">Performance</text>
+</g>
+<g>
+  <circle cx="210" cy="60" r="42" fill="#0cce6b" fill-opacity="0.1" stroke="#0cce6b" stroke-opacity="0.2" stroke-width="7"/>
+  <circle cx="210" cy="60" r="42" fill="none" stroke="#0cce6b" stroke-width="7" stroke-linecap="round" stroke-dasharray="263.9 263.9" transform="rotate(-90 210 60)"/>
+  <text x="210" y="70" text-anchor="middle" font-family="Roboto Mono, Menlo, monospace" font-size="28" fill="#0cce6b">100</text>
+  <text x="210" y="136" text-anchor="middle" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" fill="#9198a1">Accessibility</text>
+</g>
+<g>
+  <circle cx="350" cy="60" r="42" fill="#0cce6b" fill-opacity="0.1" stroke="#0cce6b" stroke-opacity="0.2" stroke-width="7"/>
+  <circle cx="350" cy="60" r="42" fill="none" stroke="#0cce6b" stroke-width="7" stroke-linecap="round" stroke-dasharray="263.9 263.9" transform="rotate(-90 350 60)"/>
+  <text x="350" y="70" text-anchor="middle" font-family="Roboto Mono, Menlo, monospace" font-size="28" fill="#0cce6b">100</text>
+  <text x="350" y="136" text-anchor="middle" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" fill="#9198a1">Best Practices</text>
+</g>
+<g>
+  <circle cx="490" cy="60" r="42" fill="#0cce6b" fill-opacity="0.1" stroke="#0cce6b" stroke-opacity="0.2" stroke-width="7"/>
+  <circle cx="490" cy="60" r="42" fill="none" stroke="#0cce6b" stroke-width="7" stroke-linecap="round" stroke-dasharray="263.9 263.9" transform="rotate(-90 490 60)"/>
+  <text x="490" y="70" text-anchor="middle" font-family="Roboto Mono, Menlo, monospace" font-size="28" fill="#0cce6b">100</text>
+  <text x="490" y="136" text-anchor="middle" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" fill="#9198a1">SEO</text>
+</g>
+</svg>
