@@ -21,7 +21,6 @@ export const Case = styled.section<{ $accent: string }>`
   flex-direction: column;
   border-block-start: 1px solid var(--color-line);
   padding-block: clamp(var(--space-l), 9svh, 6rem) var(--space-section);
-  scroll-margin-block-start: var(--nav-block-size);
 `;
 
 /* The name and, on its baseline at the end side, the counter and languages. */
@@ -88,7 +87,6 @@ export const Name = styled.h2`
   text-wrap: balance;
   text-align: start;
   transform: translateX(calc((1 - var(--p)) * 7%));
-  opacity: calc(0.25 + var(--p) * 0.75);
 `;
 
 export const Body = styled.div`

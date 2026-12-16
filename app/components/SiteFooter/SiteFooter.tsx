@@ -3,7 +3,9 @@
 import styled, { css } from "styled-components";
 import { mono } from "../../styles";
 import { copy } from "../../content/copy";
+import Link from "next/link";
 import { useCopy } from "../../utils/copy";
+import { toggleTheme, useIsLightTheme } from "../../utils/theme";
 import { ExternalLink } from "../ExternalLink";
 import { EVENT } from "../../analytics";
 
@@ -18,9 +20,8 @@ const Footer = styled.footer`
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-xl);
-  min-block-size: calc(100svh - var(--nav-block-size));
+  min-block-size: 100svh;
   padding-block: var(--space-section) clamp(1rem, 4svh, 2rem);
-  scroll-margin-block-start: var(--nav-block-size);
 `;
 
 const Top = styled.div`
@@ -94,10 +95,17 @@ const Links = styled.div`
   flex-wrap: wrap;
   gap: 0 1.75rem;
 
-  a {
+  a,
+  button {
+    ${mono}
     display: inline-flex;
     align-items: center;
     min-block-size: var(--tap-target);
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
   }
 `;
 
@@ -109,6 +117,7 @@ export type SiteFooterProps = {
 
 export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
   const { t } = useCopy();
+  const isLight = useIsLightTheme();
   return (
     <Footer id={id}>
       <Top>
@@ -135,6 +144,10 @@ export const SiteFooter = ({ id, slotId, githubUrl }: SiteFooterProps) => {
           >
             {t("footer.githubLabel")}
           </ExternalLink>
+          <Link href="/design">{t("menu.design")}</Link>
+          <button type="button" aria-pressed={isLight} onClick={toggleTheme}>
+            {t("menu.lightTheme")}
+          </button>
           <a href="#hero">{t("footer.backToTop")}</a>
         </Links>
       </Bottom>

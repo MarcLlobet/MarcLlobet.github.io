@@ -45,12 +45,12 @@ flowchart LR
 
 ### Runtime
 
-Three routes share one root layout, so the header and its theme/nav state never remount between them; a handful of small, independent client systems — not a framework — supply copy, theme and motion to whichever route is on screen.
+Three routes share one root layout, so the menu and its theme state never remount between them; a handful of small, independent client systems — not a framework — supply copy, theme and motion to whichever route is on screen.
 
 ```mermaid
 flowchart TD
     layout["RootLayout<br/>app/layout.tsx"]
-    nav["NavWrapper<br/>persistent header"]
+    nav["SiteMenu<br/>fixed triangle button and menu"]
     reveal["PageReveal<br/>clip-path route transition"]
 
     layout --> nav
@@ -115,9 +115,9 @@ GitHub is the single source of truth, read **at build time**: `app/page.tsx` is 
 
 ### Motion
 
-`ScrollScene` directs the page from one animation frame loop: it reveals each project (`--p`, `--q`), sets the accent of the project in view, runs the locator's counter and flies the impossible triangle (three real beams drawn with WebGL and a depth buffer, seen from the one angle where they look closed; no 3D library) in the hero: scrolling out of it swings the camera off the one angle where the beams look joined, so the trick shows, and it closes again as it lands in the footer. Everything stays still with `prefers-reduced-motion`.
+`ScrollScene` directs the page from one animation frame loop: it reveals each project (`--p`, `--q`), sets the accent of the project in view, runs the menu's project counter and flies the impossible triangle (three real beams drawn with WebGL and a depth buffer, seen from the one angle where they look closed; no 3D library) in the hero: scrolling out of it swings the camera off the one angle where the beams look joined, so the trick shows, and it closes again as it lands in the footer. Everything stays still with `prefers-reduced-motion`.
 
-The `Locator`, at the start of the header where the name sits on every other page, is the home page's only "you are here": the section in view, and the project counter while the projects are on screen. Pressed, it opens an index of every section and project just below. The name is the hero's own heading instead; the rest of the header is the theme toggle and the design page. ↑/↓ and Enter step through the same screens from the keyboard; the wheel and trackpad scroll freely.
+There is no header. `SiteMenu` is the site's one piece of chrome, the same on every page: a small, flat drawing of the impossible triangle fixed in the top corner, with where you are beside it (the section in view and the project counter on the home page, the page's name elsewhere). Pressed, its three beams slide apart and the menu unfolds: every section and project, the design page and a light theme switch. It is a disclosure (a real button with `aria-expanded`), focus moves into the menu when it opens and back to the button on Escape, and it closes when focus or a click leaves it. The footer repeats Design and the theme. ↑/↓ and Enter step through the home page's screens from the keyboard; the wheel and trackpad scroll freely.
 
 Set `GH_API_TOKEN` (a token that can read public repos) and optionally `GH_API_USERNAME` in `.env.local`, as in `.env.example`. With the token set, `pnpm snapshot:fixtures` refreshes the fixture from GitHub, so the build without a token shows the current projects, pins and descriptions. Without a token the build uses `app/data/fixtures/portfolio.json` and says so; the deploy sets `PORTFOLIO_REQUIRE_LIVE_DATA=true`, so it fails rather than publish fixtures.
 

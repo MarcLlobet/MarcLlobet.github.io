@@ -14,9 +14,9 @@ export const HeroSection = styled.div`
   flex-direction: column;
   justify-content: space-between;
   gap: clamp(1rem, 3svh, 2rem);
-  min-block-size: calc(100svh - var(--nav-block-size));
-  padding-block: clamp(1.5rem, 6svh, 3.5rem);
-  scroll-margin-block-start: var(--nav-block-size);
+  min-block-size: 100svh;
+  /* The top clears the menu button in the corner */
+  padding-block: var(--menu-clearance) clamp(1.5rem, 6svh, 3.5rem);
 `;
 
 /* The tagline alone, full width, above the name/triangle row. */

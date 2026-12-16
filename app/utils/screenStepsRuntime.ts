@@ -46,13 +46,11 @@ export const startScreenSteps = (
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  const headerHeight = () =>
-    document.querySelector<HTMLElement>("body header")?.offsetHeight ?? 0;
-  const screen = () => window.innerHeight - headerHeight();
+  const screen = () => window.innerHeight;
   const stops = () =>
     stopPositions(
       elements,
-      headerHeight(),
+      0,
       document.documentElement.scrollHeight - window.innerHeight,
     );
 

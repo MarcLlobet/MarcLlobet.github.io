@@ -4,13 +4,12 @@ import { GlobalStyles } from "./GlobalStyles";
 import { bricolageGrotesque, jetbrainsMono } from "./fonts";
 import { THEME_INIT_SCRIPT } from "./theme-init-script";
 import { BASE_PATH } from "./base-path";
-import { NavWrapper } from "./components/NavWrapper";
 import { PageReveal } from "./components/PageReveal";
 import { KeyboardBack } from "./components/KeyboardBack";
 import { Analytics } from "./components/Analytics";
 import { LazyCursorFollower } from "./components/Shell/LazyCursorFollower";
-import { Page, Header } from "./components/Shell/Shell.styles";
-import { HeaderStart } from "./components/Shell/HeaderStart";
+import { Page } from "./components/Shell/Shell.styles";
+import { SiteMenu } from "./components/SiteMenu";
 import {
   ARCHIVE,
   HERO,
@@ -67,7 +66,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  /* The home page's sections and projects, for the locator in the header */
+  /* The home page's sections and projects, for the menu */
   const { repositories, pinned } = await getPortfolioData();
   const { featured, archive } = selectProjects(repositories, pinned);
   const sections: SectionId[] = [
@@ -96,16 +95,15 @@ export default async function RootLayout({
         <StyledComponentsRegistry>
           <GlobalStyles />
           <div id="root">
+            <SiteMenu
+              name={copy["brand.name"]}
+              sections={sections}
+              projects={projects}
+            />
             <Page>
-              <Header>
-                <HeaderStart
-                  name={copy["brand.name"]}
-                  sections={sections}
-                  projects={projects}
-                />
-                <NavWrapper />
-              </Header>
-              <PageReveal>{children}</PageReveal>
+              <main>
+                <PageReveal>{children}</PageReveal>
+              </main>
             </Page>
             <LazyCursorFollower />
             <KeyboardBack />

@@ -13,9 +13,8 @@ import { DIAGRAM_MIN_BLOCK } from "./BuildDiagram.styles";
 export const Section = styled.section`
   display: flex;
   flex-direction: column;
-  min-block-size: calc(100svh - var(--nav-block-size));
+  min-block-size: 100svh;
   padding-block-end: var(--space-section);
-  scroll-margin-block-start: var(--nav-block-size);
 `;
 
 export const Lead = styled.p`

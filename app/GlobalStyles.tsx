@@ -33,7 +33,7 @@ const GenericStyles = `
   --space-gutter: clamp(var(--space-s), 0.5rem + 2.5vw, var(--space-xl));
   --space-stack: clamp(var(--space-xs), 2svh, var(--space-m));
   --space-section-end: clamp(var(--space-s), 4svh, var(--space-xl));
-  --space-rail: clamp(var(--space-2xs), 4svh, var(--nav-block-size));
+  --space-rail: clamp(var(--space-2xs), 4svh, 3.5rem);
   /* Room above a section's title, and between it and what follows */
   --space-section: clamp(var(--space-xl), 12svh, 8rem);
   --space-head-end: clamp(var(--space-m), 6svh, var(--space-2xl));
@@ -42,7 +42,9 @@ const GenericStyles = `
   --text-section: clamp(2.5rem, min(6.5vw, 12svh), 6rem);
   --text-project: clamp(2.5rem, min(8vw, 13svh), 7.5rem);
 
-  --nav-block-size: 3.5rem;
+  --page-max: 90rem;
+  /* Room the fixed menu button takes in the top corner */
+  --menu-clearance: calc(var(--space-s) + var(--tap-target) + var(--space-s));
   --tap-target: 2.75rem;
   --shape-size: clamp(64px, 10vmin + 2rem, 180px);
   --selector-size: 20px;
