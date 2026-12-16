@@ -1,20 +1,55 @@
 # MarcLlobet.github.io
 
-## Motivation
+The portfolio of Marc Llobet, frontend engineer: [marcllobet.github.io](https://marcllobet.github.io/).
 
-This project is a modern, performant, and visually engaging personal portfolio and playground. The main goal is to showcase projects, technical skills, and creative UI/UX solutions using the latest web technologies, with a strong focus on animation, interactivity, and code quality.
+A static Next.js site that builds itself from GitHub: the projects are the repositories pinned on the profile, the archive is every repository tagged `demo`, and the bio is the GitHub bio. Nothing on the page is typed in twice. Every pull request gets its own preview, plus a Lighthouse and a bundle-size report compared with production.
 
-- [Demo](https://marcllobet.github.io/)
-- [Design](https://marcllobet.github.io/design) with visual guidelines
-- [Storybook](<(https://marcllobet.github.io/storybook)>) with UI components
+- [Live site](https://marcllobet.github.io/)
+- [/design](https://marcllobet.github.io/design): the design system, rendered by the same components as the site
 
-## Architecture
+## At a glance
 
-Nothing here is hand-authored content: every repository card is fetched from GitHub at build time, every route shares the same clip-path page transition, and the page itself is a single animation-frame loop rather than a pile of scroll listeners.
+|           |                                                                                       |
+| --------- | ------------------------------------------------------------------------------------- |
+| Framework | Next.js 15 (App Router, `output: export`), React 19, TypeScript only                  |
+| Styling   | styled-components 6, design tokens in `app/GlobalStyles.tsx`, logical properties only |
+| Data      | GitHub GraphQL API at build time, a committed fixture without a token                 |
+| Motion    | One `requestAnimationFrame` loop, a hand-written WebGL triangle, CSS for the rest     |
+| Hosting   | GitHub Pages: production at the root, each open PR under `/PR-<n>/`                   |
+| Analytics | Umami, cookieless, production only                                                    |
+| Tests     | Vitest + Testing Library, `html-validate` on rendered markup                          |
 
-### Build & deploy
+## Getting started
 
-GitHub is the only source of truth. `getPortfolioData()` reads it once per build; a committed fixture stands in only when no API token is available, and the deploy itself refuses to fall back to it.
+```bash
+pnpm install
+cp .env.example .env.local   # optional: GH_API_TOKEN for live data
+pnpm dev                     # http://localhost:3000
+```
+
+| Command                       | What it does                                                             |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `pnpm dev`                    | Development server                                                       |
+| `pnpm build`                  | Static export to `out/` (live data with a token, the fixture without)    |
+| `pnpm test`                   | Vitest in watch mode (`pnpm exec vitest run` once)                       |
+| `pnpm lint` / `pnpm lint:css` | ESLint / Stylelint on the CSS inside styled-components                   |
+| `pnpm snapshot:fixtures`      | Refresh `app/data/fixtures/portfolio.json` from GitHub (needs the token) |
+
+Node version: `.nvmrc`. Package manager: pnpm. JavaScript files are rejected; everything is TypeScript.
+
+## How the site works
+
+### Data
+
+GitHub is the single source of truth, read **at build time**: `app/page.tsx` is an async Server Component that calls `getPortfolioData()` (`app/data/github.ts`) while `next build` renders the static export.
+
+- **Featured projects:** the repositories pinned on the GitHub profile that also have the `demo` topic, in pin order (up to six). Each gets a case on the home page and its own page at `/projects/<name>`. With no pins nothing is featured, and the build warns about pins that lack the topic.
+- **Archive:** the other public, non-fork repositories with the `demo` topic, newest first.
+- **Tagline and detail:** the repository description, split at the first em dash: `Tagline — detail`.
+- **Mockups:** drawn in code (`app/mockups`), not screenshots. `MOCKUP_BY_REPOSITORY` gives a project its own; otherwise a `mockup-<kind>` topic (`map`, `store`, `matrix`, `terminal`, `tiles`, `graph`) picks one, or the name does, so a new repository never breaks the build. They redraw at the exact size of their box.
+- **Bio:** the GitHub profile bio, in the hero.
+
+Set `GH_API_TOKEN` (and optionally `GH_API_USERNAME`) in `.env.local`. Without a token the build uses the fixture and says so; the deploy sets `PORTFOLIO_REQUIRE_LIVE_DATA=true`, so it fails rather than publish stale data.
 
 ```mermaid
 flowchart LR
@@ -43,22 +78,22 @@ flowchart LR
     assemble --> ghpages
 ```
 
-### Runtime
+### Pages and runtime
 
-Three routes share one root layout, so the menu and its theme state never remount between them; a handful of small, independent client systems — not a framework — supply copy, theme and motion to whichever route is on screen.
+Three routes share one root layout, so the menu and the theme never remount between them. A few small client systems, not a framework, supply copy, theme and motion.
 
 ```mermaid
 flowchart TD
     layout["RootLayout<br/>app/layout.tsx"]
-    nav["SiteMenu<br/>fixed triangle button and menu"]
+    menu["SiteMenu<br/>triangle button + full-screen menu"]
     reveal["PageReveal<br/>clip-path route transition"]
 
-    layout --> nav
+    layout --> menu
     layout --> reveal
 
     subgraph routes["Routes"]
-        home["Home — /<br/>Hero · ProjectCase list · ArchiveIndex · SiteFooter"]
-        design["/design<br/>design-system showcase"]
+        home["/<br/>Hero · ProjectCase × 6 · ArchiveIndex · Meta · SiteFooter"]
+        design["/design<br/>the design system"]
         project["/projects/[name]<br/>ProjectContent"]
     end
 
@@ -67,13 +102,13 @@ flowchart TD
     reveal --> project
 
     subgraph shared["Shared client systems"]
-        copy["Copy<br/>copy.json → useCopy() / t()<br/>registerCopy() merges lazy chunks"]
-        theme["Theme<br/>toggleTheme()<br/>View Transitions circular reveal"]
-        scene["ScrollScene<br/>one rAF loop:<br/>reveal · accent colour · locator counter · WebGL triangle"]
+        copy["Copy<br/>app/content/copy.json → useCopy() / t()"]
+        theme["Theme<br/>toggleTheme(), a View Transition sweep"]
+        scene["ScrollScene<br/>one rAF loop: project reveal · accent · counter · WebGL triangle"]
     end
 
-    nav --> theme
-    nav --> copy
+    menu --> theme
+    menu --> copy
     home --> copy
     design --> copy
     project --> copy
@@ -81,94 +116,42 @@ flowchart TD
     design --> scene
 ```
 
-## Development
+### Navigation
 
-```bash
-pnpm dev             # Start development server
-pnpm build           # Build for production (fetches data from GitHub)
-pnpm test            # Run tests
-pnpm storybook       # Start Storybook
-pnpm lint:css        # Lint the CSS inside styled-components
-```
+There is no header. `SiteMenu` is the one piece of chrome on every page: a flat SVG of the impossible triangle in the top corner, on a square of its own.
 
-### Layout principles
-
-- **Spacing scale**: use the `--space-*` tokens from `GlobalStyles.tsx` (`--space-3xs` to `--space-2xl`, plus the fluid `--space-gutter`, `--space-stack`, `--space-rail`). `--spacing` is a legacy alias of `--space-s`.
-- **Logical properties only**: inline/block instead of width/height and left/right, enforced by Stylelint.
-- **Navigation works without JavaScript**: the section rail, the skip link and the scroll-to-top button are plain `#anchor` links; `scroll-behavior: smooth` animates them (except with reduced motion), and the scroll-to-top button fades in with a CSS scroll-driven animation. JavaScript only adds the highlight of the current section.
-- **Colour contrast**: every text colour meets WCAG AA (4.5:1) in both themes. Use `--color-accent` for shapes and large letters, and `--color-accent-text` when the accent colours normal-size text.
-
-### Style checks
-
-**Stylelint** (`stylelint.config.ts`) lints the CSS written in styled-components. Besides catching invalid or duplicated declarations, it only allows logical properties (`inline-size`, `inset-block-start`, `margin-inline-end`, `text-align: start`…) so the layout works in any writing direction, rejects `100vw`/`100dvw` widths (they include the scrollbar and cause sideways scrolling) and `vh` (use `svh`/`dvh`, which account for the mobile browser bars). It runs on every pull request in the **Checks** workflow.
-
-## Data Source
-
-GitHub is the single source of truth, read **at build time**: `app/page.tsx` is an async Server Component that calls `getPortfolioData()` (`app/data/github.ts`) while `next build` renders the static export. No JSON files are generated or committed.
-
-- **Repositories**: public, non-fork repos with the `demo` topic, newest first
-- **Featured projects**: exactly the repos pinned on the GitHub profile that also have the `demo` topic, matched by their git name, in pin order (up to six). Each gets a full-screen case; the other `demo` repos are listed in the Archive. There is no fallback: with no pins, nothing is featured, and the build warns about pins that lack the `demo` topic.
-- **Tagline and detail**: the repo description, split at the first em dash: `Tagline — detail`.
-- **Mockups**: drawn in code by the portfolio (`app/mockups`), not taken from each repo. `MOCKUP_BY_REPOSITORY` gives a project its own mockup; otherwise a `mockup-<kind>` topic (`map`, `store`, `matrix`, `terminal`, `tiles`, `graph`) picks one, or one is chosen from the name, so a new repo never breaks the build. Mockups redraw at the exact size of their 2:1 box, build up as the project scrolls in and play a loop on hover.
-- **Preview images**: `.github/preview.png` in each repo (the OpenGraph social preview was unreliable); kept in the data for the social card, no longer shown on the page
-- **Bio**: the GitHub profile bio, shown in the About overlay
+- **Where you are** (the section in view and the project counter on the home page, the page's name elsewhere) opens out of the button on hover, on keyboard focus, and for a moment whenever it changes.
+- **Pressed,** the menu covers the page, the same on a phone and a desktop: a modal `<dialog>` over a dimmed, blurred backdrop, with every section, the six projects, Design and a light theme switch. The triangle's beams slide apart; Close (with its Esc key cap) sits at the other end.
+- **Accessibility:** the native modal dialog makes the page behind inert; focus starts on the current place and returns to the button; Escape or a click on the backdrop closes it; the page doesn't scroll behind it. The button's accessible name says where you are ("Menu, Projects, 2 of 6").
+- **Keyboard:** ↑/↓ step through the home page's screens and Enter opens the project in view. The wheel and trackpad scroll freely, with no snapping.
+- The footer repeats Design and the theme.
 
 ### Motion
 
-`ScrollScene` directs the page from one animation frame loop: it reveals each project (`--p`, `--q`), sets the accent of the project in view, runs the menu's project counter and flies the impossible triangle (three real beams drawn with WebGL and a depth buffer, seen from the one angle where they look closed; no 3D library) in the hero: scrolling out of it takes it apart, so the trick shows, and it closes again as it lands in the footer. Its three beams slide out along their own axes, the same gesture as the menu button; the scroll progress is damped so it moves with a little weight. Everything stays still with `prefers-reduced-motion`.
+`ScrollScene` runs the home page from one animation-frame loop: it reveals each project (`--p`, `--q`), sets the accent, rolls the menu's project counter and draws the impossible triangle: three real beams rendered with WebGL and a depth buffer, no 3D library, seen from the one angle where they look closed. Scrolling out of the hero slides the beams apart along their own axes, so the trick shows (the same gesture as the menu button); it closes again as it lands in the footer. The scroll progress is damped so it moves with a little weight. On `/design` it stays whole.
 
-There is no header. `SiteMenu` is the site's one piece of chrome, the same on every page: a small, flat drawing of the impossible triangle fixed in the top corner, on a square of its own. Where you are (the section in view and the project counter on the home page, the page's name elsewhere) opens out of it on hover, on keyboard focus, and for a moment whenever it changes, then folds back. Pressed, the menu covers the page, the same on a phone and a desktop: a modal `<dialog>` over a dimmed, blurred backdrop, with every section in large type, the projects, the design page and a light theme switch. Its own copy of the button sits in the same corner, where the triangle's beams slide apart, and a Close button with its Esc key sits at the other end. The native modal dialog makes the page behind inert, so focus stays in the menu; focus starts on where you are, Escape or a click on the backdrop closes it, and focus returns to the button. The page doesn't scroll behind it. The footer repeats Design and the theme. ↑/↓ and Enter step through the home page's screens from the keyboard; the wheel and trackpad scroll freely.
+The Meta section's pipeline diagram lights one stage at a time from a single clock (`--beat`, a registered custom property), so its labels and screens can't drift apart when container queries hide and show screens.
 
-Set `GH_API_TOKEN` (a token that can read public repos) and optionally `GH_API_USERNAME` in `.env.local`, as in `.env.example`. With the token set, `pnpm snapshot:fixtures` refreshes the fixture from GitHub, so the build without a token shows the current projects, pins and descriptions. Without a token the build uses `app/data/fixtures/portfolio.json` and says so; the deploy sets `PORTFOLIO_REQUIRE_LIVE_DATA=true`, so it fails rather than publish fixtures.
-
-### When the site rebuilds
-
-The **CI** workflow builds and deploys on every push to `main`, by hand from the Actions tab, and when another repository sends a `refresh-portfolio` event:
-
-```bash
-gh api repos/MarcLlobet/MarcLlobet.github.io/dispatches -f event_type=refresh-portfolio
-```
-
-Adding that step to a project's own deploy workflow (with a token allowed to dispatch to this repo) puts its changes on the portfolio right away.
-
-## Analytics
-
-[Umami](https://umami.is/) (cookieless, no consent banner) is the only analytics tool and the source of truth for traffic. It loads only on the production build: never locally, on forks, or on PR previews.
-
-- **Setup:** create the site in Umami and add its website ID as the `UMAMI_WEBSITE_ID` repository variable (_Settings → Secrets and variables → Actions → Variables_).
-- **Page views** are tracked automatically, client-side route changes included — but not the `#hash` that `useSectionHash` rewrites while scrolling (`data-exclude-hash`); section views are events instead.
-- **What's seen:** `useTrackViews` sends `section_viewed` and `project_viewed` once per page session, when a section or project becomes current (the same centre-band rule as the hash and the nav). Events tracked before Umami loads are queued.
-- **Web Vitals and JS errors** are collected by Umami itself (`data-performance`, `data-errors`).
-- **Events** live in the tracking plan in `app/analytics.ts`. Outbound links go through `<ExternalLink>`, whose `event` (from `EVENT`, e.g. `EVENT.CONTACT_CLICKED`) and `props` render Umami's `data-umami-event` attributes — no click handlers; `trackEvent()` does the same for any other element.
-
-| Event                  | Props                                                       |
-| ---------------------- | ----------------------------------------------------------- |
-| `project_link_clicked` | `project`, `link` (demo · code), `location` (case · detail) |
-| `contact_clicked`      | `location` (hello · footer)                                 |
-| `section_viewed`       | `section` (hero · projects · archive · meta · site-footer)  |
-| `project_viewed`       | `project`                                                   |
-
-### Performance checks
-
-Every PR's preview home page gets a Lighthouse run (mobile, median of 3; `is-crawlable` skipped, since previews are `noindex` on purpose) once it's deployed, via [`treosh/lighthouse-ci-action`](https://github.com/treosh/lighthouse-ci-action). `scripts/lighthouse/` only writes Lighthouse-style score gauges plus a summary; [`peaceiris/actions-gh-pages`](https://github.com/peaceiris/actions-gh-pages) publishes the gauges to the `lighthouse-gauges` branch and [`marocchino/sticky-pull-request-comment`](https://github.com/marocchino/sticky-pull-request-comment) posts the summary, updated on each push. Thresholds live in `lighthouserc.json` and only warn for now. Field data from real visitors comes from Umami (`data-performance`).
-
-### Bundle size
-
-Every build gets a **Bundle size** check: the gzip size of the home page's first load (its HTML plus the JavaScript and CSS it references), of all JavaScript chunks and of the CSS files. On a pull request it compares them with production — both builds are already in the Pages artifact, so nothing is built twice — and posts them as a PR comment, updated on each push. Growth over 10 % (and over 1 kB) raises a warning on the check, without failing it; the thresholds live in `scripts/bundle-size/measure.ts`.
+Everything stays still with `prefers-reduced-motion`.
 
 ## Design
 
-### Color Palette
+### Colour
 
-The color palette is built around a deep, near-black background to create visual depth and reduce distraction, allowing typography to take a leading role. Warm, light-infused tones are used for headings to introduce each project as a clear visual statement, while restrained neutrals support body text and maintain readability. Accent color is applied sparingly to add contrast and guide interaction without overwhelming the content, reinforcing an editorial, intentional approach to color.
+Paper and ink, plus one signal colour per theme, the same flat value everywhere a project is marked:
 
-The site supports both light and dark (default) themes.
+| Theme          | Ground    | Signal              | Contrast                  |
+| -------------- | --------- | ------------------- | ------------------------- |
+| Dark (default) | `#0E0E0C` | acid lime `#D5EF2C` | 14.9:1                    |
+| Light          | `#F4F1EB` | magenta `#C4157A`   | 5.0:1 (4.5:1 on surfaces) |
+
+Lime disappears on paper (1.15:1), so the light theme has its own signal rather than a dimmed lime. Every text colour meets WCAG AA in both themes; `--color-key-text` is the signal as text. The six `--accent-*` slots stay independent, so a second colour can take some of them later.
 
 ### Typography
 
-Two variable fonts, both under the SIL Open Font License and served from `app/public/fonts`:
+Two variable fonts, both under the SIL Open Font License, self-hosted from `app/public/fonts`:
 
-- **Bricolage Grotesque** (`--font-sans`, weights 400–500, optical size 12–96) for names, headings and running text.
+- **Bricolage Grotesque** (`--font-sans`, weights 400–500, optical size 12–96) for names, headings and running text. The optical size follows the font size: headings get the tight display cut, paragraphs the sturdier text cut.
 - **JetBrains Mono** (`--font-mono`, weights 400–500) for labels, counters and metadata, always in small uppercase.
 
 Both files are cut down to what the site uses: 55 kB and 13 kB, down from 98 kB and 114 kB. They keep Basic Latin, Latin-1 and the few symbols on the page, weights 400–500 only, and only the kerning, mark and case features. To use another weight or character, re-cut them from the upstream variable fonts with [fontTools](https://github.com/fonttools/fonttools) (`pip install fonttools brotli`):
@@ -189,37 +172,79 @@ pyftsubset mono.ttf --flavor=woff2 --output-file=JetBrainsMono-Variable.woff2 \
 
 Use the tokens, never a font name, so a future change happens in one place (`GlobalStyles.tsx`).
 
+### Layout and tokens
+
+- **Spacing:** the `--space-*` tokens (`--space-3xs` to `--space-2xl`, plus the fluid `--space-gutter`, `--space-section`, `--space-head-end`). `--spacing` is a legacy alias of `--space-s`.
+- **Display sizes:** `--text-section` for section titles, `--text-project` for project names.
+- **Corners:** two steps. `--radius-s` (4px) for small marks (key caps, tags, the focus ring); `--radius-m` (8px) for every box you look into or press (the menu button, mockup frames, the Meta screens). Lines and colour squares stay square.
+- **Section heads:** one row per section (`SectionHead`): the title, with a small caption on its baseline.
+- **Logical properties only** (`inline-size`, `inset-block-start`, `margin-inline-end`…), so the layout works in any writing direction. Stylelint enforces it, and also rejects `vw` widths (they include the scrollbar) and `vh` (use `svh`/`dvh`).
+- **Sections** are at least one screen tall, never squeezed into exactly one.
+
+## Quality checks
+
+Every pull request runs two workflows. Nothing here fails a merge on a lab number; the checks that block are the deterministic ones.
+
+| Workflow   | Job                         | What it does                                                                                                                                     | Blocks?                 |
+| ---------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| **Checks** | Format, lint and unit tests | No `.js` files ([ts-only](https://github.com/MarcLlobet/ts-only)), Prettier, ESLint, Stylelint, Vitest (with `html-validate` on rendered markup) | Yes                     |
+| **CI**     | build                       | Static export, then `scripts/deploy-pages.ts` assembles production plus every open PR's preview                                                  | Yes                     |
+|            | Bundle size                 | gzip size of the home page's first load, all JS and all CSS, compared with production                                                            | Warns on +10% and +1 kB |
+|            | deploy                      | Publishes to GitHub Pages; comments the preview link                                                                                             | Yes                     |
+|            | lighthouse                  | Lighthouse on the preview **and** on production, compared                                                                                        | Warns on a 5-point drop |
+
+The **Remove PR preview** workflow deletes a preview when its PR closes.
+
+### Bundle size
+
+`scripts/bundle-size/` measures the gzip size of the home page's first load (its HTML plus the JavaScript and CSS it references), of all JavaScript chunks and of the CSS files. Both builds are already in the Pages artifact, so nothing is built twice. The PR comment shows this PR, production and the change; growth over 10% and over 1 kB raises a warning on the check. Thresholds: `scripts/bundle-size/measure.ts`.
+
+### Lighthouse
+
+Once the preview is deployed, [`treosh/lighthouse-ci-action`](https://github.com/treosh/lighthouse-ci-action) audits **two** URLs in the same job: this PR's preview and production. Mobile, median of 3 runs each; same runner and throttling, so the change is the code's, not the machine's.
+
+`scripts/lighthouse/` turns the results into:
+
+- Lighthouse-style score gauges for the PR, each with its change against production underneath ("+3 vs prod"), published to the `lighthouse-gauges` branch with [`peaceiris/actions-gh-pages`](https://github.com/peaceiris/actions-gh-pages);
+- a sticky PR comment ([`marocchino/sticky-pull-request-comment`](https://github.com/marocchino/sticky-pull-request-comment)) and job summary: the four scores, LCP, CLS, TBT and JavaScript transferred, as **This PR · Production · Change**;
+- a warning on the check when a score drops 5 points or more.
+
+Lab runs wobble, so small changes count as noise: 2 points for a score, 100 ms for LCP, 0.01 for CLS, 50 ms for TBT, 1 kB for JavaScript. The comparison logic and thresholds live in `scripts/lighthouse/compare.ts` (tested in `compare.test.ts`); absolute thresholds for the PR itself are in `lighthouserc.json`. SEO skips `is-crawlable`, since previews are `noindex` on purpose. Field data from real visitors comes from Umami.
+
+## Analytics
+
+[Umami](https://umami.is/) (cookieless, no consent banner) is the only analytics tool and the source of truth for traffic. It loads only on the production build: never locally, on forks, or on PR previews.
+
+- **Setup:** create the site in Umami and add its website ID as the `UMAMI_WEBSITE_ID` repository variable (_Settings → Secrets and variables → Actions → Variables_).
+- **Page views** are tracked automatically, client-side route changes included — but not the `#hash` that `useSectionHash` rewrites while scrolling (`data-exclude-hash`); section views are events instead.
+- **What's seen:** `useTrackViews` sends `section_viewed` and `project_viewed` once per page session, when a section or project becomes current (the same centre-band rule as the hash and the nav). Events tracked before Umami loads are queued.
+- **Web Vitals and JS errors** are collected by Umami itself (`data-performance`, `data-errors`).
+- **Events** live in the tracking plan in `app/analytics.ts`. Outbound links go through `<ExternalLink>`, whose `event` (from `EVENT`, e.g. `EVENT.CONTACT_CLICKED`) and `props` render Umami's `data-umami-event` attributes — no click handlers; `trackEvent()` does the same for any other element.
+
+| Event                  | Props                                                       |
+| ---------------------- | ----------------------------------------------------------- |
+| `project_link_clicked` | `project`, `link` (demo · code), `location` (case · detail) |
+| `contact_clicked`      | `location` (hello · footer)                                 |
+| `section_viewed`       | `section` (hero · projects · archive · meta · site-footer)  |
+| `project_viewed`       | `project`                                                   |
+
+### When the site rebuilds
+
+The **CI** workflow builds and deploys on every push to `main`, by hand from the Actions tab, and when another repository sends a `refresh-portfolio` event:
+
+```bash
+gh api repos/MarcLlobet/MarcLlobet.github.io/dispatches -f event_type=refresh-portfolio
+```
+
+Adding that step to a project's own deploy workflow (with a token allowed to dispatch to this repo) puts its changes on the portfolio right away.
+
 ## Roadmap
 
-### To Do
-
-- Add e2e testing
-- Add contact details
-- Improve SEO metrics with Lighthouse and SpeedInsights
-
-#### Ideas
-
-**Dynamic topic-based pages**: The `demo` topic currently determines which repos are displayed. This could be extended so that topics like `ui`, `algorithms`, or `tools` generate dedicated pages dynamically, each showing their respective repositories.
-
-### Done
-
-- Fluid, breakpoint-light responsive layout
-- Build-time data fetching; rebuilds triggered by pushes and other repositories
-- Review accessibility (html-validate added)
-- Migrate from Vite to Next.js (App Router)
-- Component architecture with co-located styles, stories, and tests
-- Custom Storybook theme
-- Design system showcase page (`/design-system`)
-- SSR support for Styled Components
-- Support for horizontal viewport
-- Custom favicon
-- Improved CI pipeline
-- Mobile-responsive UI
-- Unit testing setup
-- Preview images for all projects
-- State management architecture
-- Scroll-to-top feature
-- Pre-commit hooks with Husky
+- End-to-end tests (Playwright) for the menu, keyboard stepping and theme
+- Screenshots per PR alongside the Lighthouse and bundle reports
+- Dependabot, and actions pinned to commit SHAs
+- A link checker
+- Topic pages: `ui`, `algorithms`, `tools`… each listing its repositories, the way `demo` does today
 
 ---
 

@@ -22,4 +22,15 @@ describe("gaugesSvg", () => {
     expect(svg).toContain(">–</text>");
     expect(svg).toContain("<title>Performance 92 · SEO –</title>");
   });
+
+  it("writes the change against production under a gauge, in its tone", () => {
+    const svg = gaugesSvg([
+      {
+        label: "Performance",
+        score: 0.95,
+        change: { text: "+3 vs prod", tone: "better" },
+      },
+    ]);
+    expect(svg).toContain('fill="#0cce6b">+3 vs prod</text>');
+  });
 });
