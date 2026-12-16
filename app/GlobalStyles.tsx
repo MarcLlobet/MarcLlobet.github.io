@@ -141,6 +141,13 @@ html.light-theme {
   --mk-grey: #99928A;
 }
 
+/* The Meta diagram's one clock (BuildDiagram): a number, so it animates */
+@property --beat {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @property --scene-accent {
   syntax: '<color>';
   inherits: true;

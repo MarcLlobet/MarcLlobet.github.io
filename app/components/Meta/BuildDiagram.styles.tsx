@@ -243,31 +243,58 @@ const columnsLayout = (n: number) => css`
 `;
 
 /*
- * The highlight walks the pipeline: each stage — its dot and label, its
- * screens' accents and its captions — lights up in turn, then the next,
- * and after the last it starts over. Each stage is lit for STEP seconds.
+ * The highlight walks the pipeline: each stage (its dot and label, its
+ * screens' accents and its captions) lights up in turn, then the next, and
+ * after the last it starts over. Each stage is lit for STEP seconds.
+ *
+ * One clock for all of it: the Matrix animates --beat from 0 to STAGES,
+ * and every stage works out its own glow from it. Separate animations per
+ * element would drift apart: a screen that a container query hides and
+ * shows again (display: none) restarts its animation, and ends up lit a
+ * stage late. The Matrix itself is never hidden, so the clock never stops.
  */
 const STEP = 1.4;
-const glow = (rest: string, lit: string) => keyframes`
-  0%,
-  24%,
-  100% {
-    color: ${rest};
+const beat = keyframes`
+  from {
+    --beat: 0;
   }
 
-  4%,
-  18% {
-    color: ${lit};
+  to {
+    --beat: ${STAGES};
   }
 `;
-const stageGlow = glow("var(--color-muted)", "var(--scene-accent)");
-const screenGlow = glow("var(--mk-bar2)", "var(--scene-accent)");
-const captionGlow = glow("var(--color-muted)", "var(--color-text)");
+
+/*
+ * How lit a stage is at a point x of its own cycle (x = beat - stage): fades
+ * in over the first 0.2 of a step, holds until 0.9, fades out by 1.2.
+ */
+const glowAt = (x: string) =>
+  `clamp(0, min((${x}) / 0.2, (1.2 - (${x})) / 0.3), 1)`;
+const GLOW = `max(${glowAt("var(--beat) - var(--i)")}, ${glowAt(
+  `var(--beat) - var(--i) + ${STAGES}`,
+)})`;
+const mix = (lit: string, rest: string) =>
+  `color-mix(in srgb, ${lit} calc(var(--k) * 100%), ${rest})`;
 
 const steps = css`
   @media (prefers-reduced-motion: no-preference) {
-    & > ${Stage}, & > ${Cell}, & > ${Cell} > ${Caption} {
-      animation: ${stageGlow} ${STAGES * STEP}s ease-in-out infinite backwards;
+    animation: ${beat} ${STAGES * STEP}s linear infinite;
+
+    ${Array.from(
+      { length: STAGES },
+      (_, i) => css`
+        & > [data-stage="${i}"] {
+          --i: ${i};
+        }
+      `,
+    )}
+
+    & > ${Stage}, & > ${Cell} {
+      --k: ${GLOW};
+    }
+
+    & > ${Stage} {
+      color: ${mix("var(--scene-accent)", "var(--color-muted)")};
     }
 
     & > ${Stage}::before {
@@ -278,22 +305,12 @@ const steps = css`
     & > ${Cell} {
       --c: currentcolor;
 
-      animation-name: ${screenGlow};
+      color: ${mix("var(--scene-accent)", "var(--mk-bar2)")};
     }
 
     & > ${Cell} > ${Caption} {
-      animation-name: ${captionGlow};
+      color: ${mix("var(--color-text)", "var(--color-muted)")};
     }
-
-    ${Array.from(
-      { length: STAGES },
-      (_, i) => css`
-        & > [data-stage="${i}"],
-        & > [data-stage="${i}"] > ${Caption} {
-          animation-delay: ${i * STEP}s;
-        }
-      `,
-    )}
   }
 `;
 
