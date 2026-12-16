@@ -61,6 +61,13 @@ export const RowName = styled.span`
   font-weight: 500;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+  transition: color 0.3s;
+
+  /* Pointed at, the name takes the key colour (the arrow comes with it) */
+  a:hover &,
+  a:focus-visible & {
+    color: var(--color-key-text);
+  }
 `;
 
 /** The arrow that comes out of the name when the row is pointed at. */

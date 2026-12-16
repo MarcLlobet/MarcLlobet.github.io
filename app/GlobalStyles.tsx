@@ -81,6 +81,12 @@ const GenericStyles = `
   /* One signature accent, not a borrowed one: the accent is the project in view */
   --color-accent: var(--scene-accent);
   --color-accent-text: var(--color-heading);
+  /*
+   * The key colour as text: the lime itself on dark (14.9:1). On the light
+   * ground the lime can't carry type (1.15:1), so light theme swaps in a
+   * deep olive from the same hue (5.4:1).
+   */
+  --color-key-text: var(--accent-1);
   /* Focus/hover highlight: the page's own ink, not the scrolling project accent */
   --color-focus: var(--color-heading);
 
@@ -119,6 +125,7 @@ html.light-theme {
   --color-muted: #5F5A53;
   --color-line: #D9D4CA;
   --color-line-strong: #C4BEB2;
+  --color-key-text: #5C6800;
   --accent-1: #D5EF2C;
   --accent-2: #D5EF2C;
   --accent-3: #D5EF2C;

@@ -30,16 +30,17 @@ export const Toggle = styled.button`
   ${mono}
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  /* A square at rest: as tall as it is wide */
+  /*
+   * A square at rest: the triangle (1.75rem) plus exact padding and the
+   * 1px borders make tap-target (2.75rem) wide and tall. The padding is
+   * fixed, not centring, so the triangle never moves when the label opens
+   * beside it. Split 3:5 rather than evenly: the triangle's weight sits on
+   * its right-hand beam, so it's optically centred a little left.
+   */
   min-inline-size: var(--tap-target);
   block-size: var(--tap-target);
   padding-block: 0;
-  /*
-   * Optically centred, not measured: the triangle's weight sits on its
-   * right-hand beam, so it's nudged a little left of the box's centre.
-   */
-  padding-inline: 0 0.25rem;
+  padding-inline: calc(0.375rem - 1px) calc(0.625rem - 1px);
   background: var(--color-bg);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-m);
