@@ -9,9 +9,7 @@ import {
   beamStart,
   multiply,
   quat,
-  RIGHT,
   sceneMatrix,
-  UP,
   type Vec3,
 } from "./triangle";
 import { createRenderer, type FaceColours, type Rgb } from "./renderer";
@@ -88,18 +86,9 @@ export const ScrollScene = () => {
     if (!renderer) return;
 
     const reduced = prefersReducedMotion();
-    const coarse =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(pointer: coarse)").matches;
     const html = document.documentElement;
     html.dataset.scene = "on";
 
-    const pointer = { x: -1, y: -1 };
-    const onMove = (event: PointerEvent) => {
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("resize", renderer.resize);
 
     /* Mostly a swing around the screen's vertical, with a little lean */
@@ -109,8 +98,6 @@ export const ScrollScene = () => {
 
     const t0 = performance.now();
     let colours: FaceColours = MONO_DARK.map((c) => [...c]) as FaceColours;
-    let tiltX = 0;
-    let tiltY = 0;
     let pulse = 0;
     let lastActive = -2;
     let introPulsed = false;
@@ -120,7 +107,6 @@ export const ScrollScene = () => {
     const tick = (now: number) => {
       const t = (now - t0) / 1000;
       const vh = window.innerHeight;
-      const vw = window.innerWidth;
 
       /* Intro: the three beams fly in and lock */
       const intro = BEAMS.map((_, i) =>
@@ -237,27 +223,9 @@ export const ScrollScene = () => {
         return beamMatrix(position, spin);
       });
 
-      /* In the hero, the pointer tilts it too, until the scroll takes over */
-      let targetX = 0;
-      let targetY = 0;
-      if (!reduced && assembled) {
-        if (coarse) {
-          const reveal = Math.pow(Math.max(0, Math.sin(t * 0.7)), 12);
-          targetX = reveal * 0.55;
-          targetY = reveal * -0.3;
-        } else if (pointer.x >= 0) {
-          targetX = (pointer.x / vw - 0.5) * 0.9;
-          targetY = (pointer.y / vh - 0.5) * 0.7;
-        }
-      }
-      tiltX += (targetX * (1 - h) - tiltX) * 0.08;
-      tiltY += (targetY * (1 - h) - tiltY) * 0.08;
-
       const rotation = [
         quat(finaleAxis, f * Math.PI * 2),
         quat(orbitAxis, apart * ORBIT),
-        quat(UP, tiltX),
-        quat(RIGHT, tiltY),
       ].reduce(multiply);
 
       /* Colour: the page's own ink, light or dark */
@@ -293,7 +261,6 @@ export const ScrollScene = () => {
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", renderer.resize);
       delete html.dataset.scene;
       html.style.removeProperty("--scene-accent");

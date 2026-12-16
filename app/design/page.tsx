@@ -103,7 +103,7 @@ const TYPE = [
     kind: "row",
     name: "Archive row",
     role: "A line of the index",
-    size: "clamp(1.5rem, 2.6vw, 2.25rem)",
+    size: "clamp(1.25rem, 1.9vw, 1.75rem)",
     text: "vanilla documents",
   },
   {

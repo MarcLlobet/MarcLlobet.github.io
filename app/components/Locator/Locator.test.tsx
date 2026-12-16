@@ -56,7 +56,7 @@ describe("Locator", () => {
 
   it("opens into an index of every section and project, and closes on Escape", () => {
     render(<Locator sections={SECTIONS} projects={PROJECTS} />);
-    const toggle = screen.getByRole("button", { name: /Hero/ });
+    const toggle = screen.getByRole("button", { name: /Top/ });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("link", { name: "Meta" })).toBeNull();
 

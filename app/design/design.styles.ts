@@ -178,7 +178,7 @@ export const Sample = styled.p<{ $kind: string }>`
   ${({ $kind }) =>
     $kind === "row" &&
     css`
-      font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+      font-size: clamp(1.25rem, 1.9vw, 1.75rem);
       line-height: 1.05;
       font-weight: 500;
       letter-spacing: -0.02em;
