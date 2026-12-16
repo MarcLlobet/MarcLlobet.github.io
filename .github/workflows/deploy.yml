@@ -191,14 +191,18 @@ jobs:
         id: lighthouse
         uses: treosh/lighthouse-ci-action@v13
         with:
-          # ?lhci=<sha> skips the Pages CDN's cached copy of the previous deploy.
-          urls: https://marcllobet.github.io/PR-${{ github.event.pull_request.number }}/?lhci=${{ github.sha }}
+          # This PR's preview, and production to compare it with, in the same
+          # job so both get the same runner. ?lhci=<sha> skips the Pages
+          # CDN's cached copy of an earlier deploy.
+          urls: |
+            https://marcllobet.github.io/PR-${{ github.event.pull_request.number }}/?lhci=${{ github.sha }}
+            https://marcllobet.github.io/?lhci=${{ github.sha }}
           configPath: ./lighthouserc.json
           runs: 3
           uploadArtifacts: true
           temporaryPublicStorage: true
 
-      - name: Build the gauges and the comment
+      - name: Compare with production and build the comment
         id: report
         if: ${{ !cancelled() && steps.lighthouse.outputs.manifest != '' }}
         env:
