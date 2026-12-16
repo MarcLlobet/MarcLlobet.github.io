@@ -209,7 +209,7 @@ Once the preview is deployed, [`treosh/lighthouse-ci-action`](https://github.com
 - a sticky PR comment ([`marocchino/sticky-pull-request-comment`](https://github.com/marocchino/sticky-pull-request-comment)) and job summary: the four scores, LCP, CLS, TBT and JavaScript transferred, as **This PR · Production · Change**;
 - a warning on the check when a score drops 5 points or more.
 
-Lab runs wobble, so small changes count as noise: 2 points for a score, 100 ms for LCP, 0.01 for CLS, 50 ms for TBT, 1 kB for JavaScript. The comparison logic and thresholds live in `scripts/lighthouse/compare.ts` (tested in `compare.test.ts`); absolute thresholds for the PR itself are in `lighthouserc.json`. SEO skips `is-crawlable`, since previews are `noindex` on purpose. Field data from real visitors comes from Umami.
+Lab runs wobble, so small changes count as noise: 2 points for a score, 100 ms for LCP, 0.01 for CLS, 50 ms for TBT, 1 kB for JavaScript. The comparison logic and thresholds live in `scripts/lighthouse/compare.ts` (tested in `compare.test.ts`); absolute thresholds for the PR itself are in `lighthouserc.json`. SEO skips `is-crawlable`, since previews are `noindex` on purpose. The Umami script is blocked in both audits (`blockedUrlPatterns`): it only loads on production, so it would otherwise count against production alone. Field data from real visitors comes from Umami.
 
 ## Analytics
 

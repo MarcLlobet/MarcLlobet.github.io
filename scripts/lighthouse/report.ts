@@ -160,7 +160,7 @@ const main = () => {
       ? `<details><summary>⚠️ ${warnings.length} threshold warning(s) on this PR</summary>\n\n${warnings.map(warning).join("\n")}\n</details>`
       : "✅ All thresholds in `lighthouserc.json` met.",
     reports.length > 0 ? `Full reports: ${reports.join(" · ")}` : "",
-    "<sub>Home page, mobile, median of 3 runs each, both audited in the same job so the change isn't the machine's. Lab scores move a couple of points run to run: changes of 2 points or less count as noise. The WebGL scene runs on software rendering here, so Performance is lower than on a real device. SEO skips `is-crawlable`: previews are `noindex` on purpose.</sub>",
+    "<sub>Home page, mobile, median of 3 runs each, both audited in the same job so the change isn't the machine's. Lab scores move a couple of points run to run: changes of 2 points or less count as noise. The WebGL scene runs on software rendering here, so Performance is lower than on a real device. SEO skips `is-crawlable`: previews are `noindex` on purpose. Umami is blocked in both, since only production loads it.</sub>",
   ]
     .filter(Boolean)
     .join("\n\n");
