@@ -44,6 +44,7 @@ export const Shot = styled.div<{ $accent: string }>`
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid var(--c);
+  border-radius: var(--radius-m);
   background: var(--mk-surf);
 `;
 
@@ -101,6 +102,7 @@ export const Tags = styled.div`
 export const Tag = styled.span`
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-s);
   color: var(--color-muted);
 `;
 
@@ -127,7 +129,7 @@ export const LanguageBar = styled.div`
   display: flex;
   block-size: 0.5rem;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-s);
 `;
 
 export const LanguageSegment = styled.span<{ $color?: string; $grow: number }>`

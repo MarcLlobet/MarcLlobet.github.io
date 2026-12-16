@@ -104,7 +104,7 @@ export const Frame = styled.div`
   inline-size: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-m);
   border: 1px solid var(--color-line-strong);
   background: var(--mk-surf);
 

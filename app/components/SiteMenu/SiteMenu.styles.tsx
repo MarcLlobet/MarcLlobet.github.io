@@ -30,12 +30,18 @@ export const Toggle = styled.button`
   ${mono}
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-inline-size: var(--tap-target);
   min-block-size: var(--tap-target);
   padding-block: 0.375rem;
-  padding-inline: 0.5rem;
+  /*
+   * Optically centred, not measured: the triangle's weight sits on its
+   * right-hand beam, so it's nudged left (no start padding, a little end).
+   */
+  padding-inline: 0 0.5rem;
   background: var(--color-bg);
   border: 1px solid var(--color-line);
+  border-radius: var(--radius-m);
   color: var(--color-text);
   cursor: pointer;
   transition: border-color 0.3s;
@@ -209,6 +215,7 @@ export const Close = styled.button`
   padding-inline: 0.75rem;
   background: var(--color-bg);
   border: 1px solid var(--color-line);
+  border-radius: var(--radius-m);
   color: var(--color-muted);
   cursor: pointer;
   transition:

@@ -296,6 +296,7 @@ export const TileFrame = styled.div<{ $accent: string; $ratio: string }>`
   inline-size: 100%;
   overflow: hidden;
   border: 1px solid var(--c);
+  border-radius: var(--radius-m);
   background: var(--mk-surf);
 `;
 
@@ -317,6 +318,7 @@ export const TileName = styled.figcaption`
 
 export const CaseFrame = styled.div`
   border: 1px solid var(--color-line);
+  border-radius: var(--radius-m);
 
   /* The real section, boxed: its own rule would double the one above */
   & > section {

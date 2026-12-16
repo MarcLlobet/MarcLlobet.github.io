@@ -118,6 +118,7 @@ export const Frame = styled.a`
   max-block-size: 68svh;
   overflow: hidden;
   border: 1px solid var(--c);
+  border-radius: var(--radius-m);
   background: var(--mk-surf);
   clip-path: inset(
     calc((1 - var(--p)) * 46%) calc((1 - var(--p)) * 3%) round 2px

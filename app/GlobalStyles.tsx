@@ -43,6 +43,16 @@ const GenericStyles = `
   --text-project: clamp(2.5rem, min(8vw, 13svh), 7.5rem);
 
   --page-max: 90rem;
+
+  /*
+   * Corners: two steps, by size, never more. Small marks (key caps, tags,
+   * the focus ring, the language bar) get the small one; every box you look
+   * into or press (the menu button and Close, the mockup frames, the Meta
+   * screens, the boxed case on /design) gets the large one. Lines and the
+   * colour squares stay square: they're marks, not boxes.
+   */
+  --radius-s: 0.25rem;
+  --radius-m: 0.5rem;
   /* Room the fixed menu button takes in the top corner */
   --menu-clearance: calc(var(--space-s) + var(--tap-target) + var(--space-s));
   --tap-target: 2.75rem;
@@ -310,7 +320,7 @@ a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-s);
 }
 
 /*
@@ -341,7 +351,8 @@ button:focus-visible {
   text-decoration: none;
   font-weight: var(--font-weight-medium);
   z-index: 1000;
-  border-radius: 0 0 4px 4px;
+  border-end-start-radius: var(--radius-s);
+  border-end-end-radius: var(--radius-s);
 }
 
 .skip-to-content:focus {
